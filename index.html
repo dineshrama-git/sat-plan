@@ -255,8 +255,8 @@ function put(c,id,val){ // val null = delete
   if(mode==="wait"){status("Still loading, try again in a moment",1);paint();return}
   const old=S[c][id];if(val)S[c][id]=val;else delete S[c][id];paint();
   if(mode==="local"){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){status("This browser can't save",1)}return}
-  const k=c+"/"+id;status("Saving");
-  q[k]=(q[k]||Promise.resolve()).then(()=>val?db.doc(k).set(val):db.doc(k).delete()).then(()=>status("Saved online")).catch(()=>{if(old)S[c][id]=old;else delete S[c][id];status("Not saved. Check your connection and account.",1);paint()});
+  const k=c+"/"+id;
+  q[k]=(q[k]||Promise.resolve()).then(()=>val?db.doc(k).set(val):db.doc(k).delete()).catch(()=>{if(old)S[c][id]=old;else delete S[c][id];status("Not saved. Check your connection and account.",1);paint()});
 }
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 async function boot(){
@@ -266,7 +266,7 @@ async function boot(){
   COL.forEach(c=>db.collection(c).onSnapshot(s=>{
     const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=Object.assign({},d.data())});S[c]=o;
     if(!s.metadata.fromCache)live.add(c);
-    if(live.size===COL.length&&mode==="wait"){clearTimeout(slow);mode="db";status("Saved online")}
+    if(live.size===COL.length&&mode==="wait"){clearTimeout(slow);mode="db"}
     paint();
   },e=>{clearTimeout(slow);status(e&&e.code==="permission-denied"?"This account can't open the plan. Sign out and use another.":"Can't load saved progress. Reload the page.",1)}));
 }
