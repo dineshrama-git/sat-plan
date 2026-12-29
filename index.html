@@ -112,7 +112,7 @@ form label{font-size:14px;font-weight:500}form .w2{grid-column:span 2}form .w4{g
 @media(max-width:620px){.tac{grid-template-columns:minmax(0,1fr)}}
 .sub{margin:28px 0 8px;font-size:22px}
 </style>
-<section id="s-tactics" hidden><h2>Tactics to learn, then own</h2><p class="mute">Your tutor teaches each one. Mark “Got it” once you use it without thinking in a timed set.</p><div id="tacs"></div></section>
+<section id="s-tactics" hidden><h2>Tactics to learn, then own</h2><p class="mute">Watch a short lesson on each one, then practice it. Mark “Got it” once you use it without thinking in a timed set.</p><div id="tacs"></div></section>
 
 <style>
 .lk{color:var(--teal);font-weight:600}.use{display:block;font-size:14px;color:var(--muted);margin-top:2px}.tick.on .use{display:none}
@@ -154,7 +154,7 @@ const V=["Punctuation and sentence boundaries","Verbs, modifiers and agreement",
 const VF=["commas around extra information, semicolons and colons","matching verbs to far-away subjects, and opening phrases that describe the right noun","choosing the most precise academic word","central ideas in harder passages","picking the strongest evidence, including from graphs","harder transitions and combining several notes"];
 const MT=["Linear equations and functions","Systems and inequalities","Quadratics and polynomials","Exponentials, rationals and radicals","Ratios, percents and data","Geometry, triangles and trig","Circles","Free response: setup or entry"];
 const FR=["Setting up problems with no answer choices","Linear and quadratic free response","Checking answers in Desmos","Geometry free response and clean answer entry"];
-const vLesson={7:0,9:1,11:2,13:3,15:4,17:5}, mLesson={24:0,25:1,26:2,27:3}, vLate={30:"Pacing across a full module",32:"The question types you still miss most"};
+const vLesson={7:0,9:1,11:2,13:3,15:4,17:5}, mLesson={24:0,25:1,26:2,27:3}, vLate={30:"Practice pacing across a full verbal module",32:"Relearn the verbal question types you still miss most"};
 const vDrill={6:0,8:0,10:1,12:2,14:3,16:4,20:5};
 const mTopic={6:"linear equations",7:"linear functions and slope",8:"systems of equations",9:"inequalities",10:"ratios, rates and percents",11:"function notation",12:"factoring quadratics",13:"parabolas and vertex form",14:"polynomials",15:"exponential growth and decay",16:"rational and radical equations",17:"data, averages and probability",20:"area, volume and triangles",21:"circles, radians, and sine and cosine"};
 const TESTS=[23,25,27,29,31,33],TN={2:4,23:5,25:8,27:6,29:9,31:7,33:10,43:11};
@@ -162,23 +162,24 @@ const I=(id,t,m,wk)=>({id,t,m,wk:!!wk});
 function make(n){
   if(n===1)return["Get set up",[I("app","Install College Board's Bluebook app and sign in",15),I("look","Try the short test preview in Bluebook, untimed",30),I("read","Pick a nonfiction source you like and read for 10 minutes on three days",30)]];
   if(n===2)return["Baseline practice test",[I("test","Take Bluebook Practice Test 4 in one sitting",135),I("log","Add both section scores on the Scores page",5)]];
-  if(n===3)return["Find the pattern",[I("redo","Redo every missed question without looking at the answer",45),I("log","Log each miss with its question type and reason",30),I("gram","Grammar practice: commas around extra information",30),I("ask","Write three questions to ask a verbal tutor",10)]];
+  if(n===3)return["Find the pattern",[I("redo","Redo every missed question without looking at the answer",45),I("log","Log each miss with its question type and reason",30),I("gram","Grammar practice: commas around extra information",30)]];
   if(n===4)return["Desmos and first drills",[I("des","Desmos basics: graphing, intersections and sliders",30),I("math","Practice your weakest math topic from the baseline",40),I("verbal","Grammar practice: semicolons and colons",40),I("read","Read nonfiction for 10 minutes on three days",30)]];
-  if(n===5)return["Trial lesson",[I("lesson","Trial verbal lesson with a tutor",60),I("fit","Tell Appa whether the tutor is a good fit",5),I("math","Practice your second-weakest math topic",40),I("free","Do 10 free-response math questions",25)]];
+  if(n===5)return["Full sentences and fragments",[I("lesson","Learn to tell a full sentence from a fragment, then do 10 questions",45),I("math","Practice your second-weakest math topic",40),I("free","Do 10 free-response math questions",25)]];
   if(n===18||n===19)return["Light week for AP Human Geography",[I("free","Do 10 free-response math questions",25),I("read","Read nonfiction for 10 minutes on three days",30)]];
   if(n===22)return["Light week for finals",[I("free","Do 10 free-response math questions",25),I("read","Read nonfiction for 10 minutes on three days",30)]];
   if(n<=21){
     const L=vLesson[n];
-    if(L!==undefined)return["Verbal lesson "+(L+1)+": "+V[L].toLowerCase(),[I("lesson","Verbal lesson: "+V[L].toLowerCase()+". Focus on "+VF[L],90),I("math","Math practice: "+mTopic[n],30),I("free","Do 10 free-response math questions",20),I("redo","Redo this week's misses",10)]];
+    if(L!==undefined)return["Learn "+V[L].toLowerCase(),[I("lesson","Watch a lesson on "+V[L].toLowerCase()+", take notes, then do 10 questions. Focus on "+VF[L],60),I("math","Math practice: "+mTopic[n],30),I("free","Do 10 free-response math questions",20),I("redo","Redo this week's misses",10)]];
     const d=vDrill[n]!==undefined?V[vDrill[n]].toLowerCase():"a mix of all six question types";
     return["Practice "+d+" and "+mTopic[n],[I("verbal","Verbal practice: "+d+(vDrill[n]!==undefined?". Focus on "+VF[vDrill[n]]:""),40),I("math","Math practice: "+mTopic[n],40),I("free","Do 10 free-response math questions",25),I("redo","Redo this week's misses",15),I("read","Read nonfiction for 10 minutes on three days",30)]];
   }
   if(n<=33){
     const t=TESTS.includes(n),a=[];let f=t?"Full practice test":"Timed modules";
-    if(mLesson[n]!==undefined){a.push(I("mlesson","Math lesson: "+FR[mLesson[n]].toLowerCase(),90,1));f="Math lesson "+(mLesson[n]+1)+(t?" and full practice test":"")}
-    else a.push(I("math","Monday: hardest questions in your two weakest math topics, 10 of them free response",60),I("modm","Wednesday: 22 math questions in 35 minutes, then review",60));
-    if(vLate[n]){a.push(I("lesson","Verbal lesson: "+vLate[n].toLowerCase(),90,1));f="Verbal lesson "+(n===30?7:8)}
-    else a.push(I("modv","Tuesday: 27 Reading and Writing questions in 32 minutes, then review",45),I("verbal","Thursday: your weakest verbal question types",45));
+    if(mLesson[n]!==undefined){a.push(I("mlesson","Monday: watch a lesson on "+FR[mLesson[n]].toLowerCase().replace("desmos","Desmos")+", then do 10 free-response questions",60));f="Free-response math"+(t?" and full practice test":"")}
+    else a.push(I("math","Monday: hardest questions in your two weakest math topics, 10 of them free response",60));
+    a.push(I("modv","Tuesday: 27 Reading and Writing questions in 32 minutes, then review",45),I("modm","Wednesday: 22 math questions in 35 minutes, then review",60));
+    if(vLate[n]){a.push(I("lesson","Thursday: "+vLate[n].toLowerCase(),45));f=n===30?"Verbal pacing":"Verbal trouble spots"}
+    else a.push(I("verbal","Thursday: your weakest verbal question types",45));
     a.push(t?I("test","Saturday, 8 a.m.: Bluebook Practice Test "+TN[n]+", then add the score",135,1):I("two","Saturday: two timed sets, 27 Reading and Writing in 32 minutes and 22 math in 35",70,1),I("redo","Sunday: redo every miss without looking at the answer",30,1));
     if(n===31)f="Practice test, then decide on August";
     return[f,a];
@@ -193,10 +194,10 @@ function make(n){
 const START=[2027,0,3],day=(k)=>new Date(START[0],START[1],START[2]+k);
 const fmt=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric"});
 const W=[];for(let n=1;n<=44;n++){const[f,items]=make(n);W.push({n,f,items,a:day((n-1)*7),b:day((n-1)*7+6)})}
-const PH=[[1,"Baseline and tutor trial"],[6,"Spring: learn the tactics"],[23,"Summer: timed practice"],[35,"Fall: PSAT and retake"]];
+const PH=[[1,"Baseline and grammar basics"],[6,"Spring: learn the tactics"],[23,"Summer: timed practice"],[35,"Fall: PSAT and retake"]];
 const TAC=[["Verbal",[["punc","Punctuation and sentence boundaries","Check whether each side is a full sentence, then apply the rule."],["gram","Verbs, modifiers and agreement","Find the real subject first and match the verb to it, ignoring the words in between. An opening phrase must describe the noun right after the comma."],["words","Words in context","Cover the choices, predict your own word, then match it."],["main","Main idea, evidence and inference","Say the point in your own words. Cut choices that are too broad, too strong or not in the text."],["trans","Transitions","Name the link first: contrast, cause or example. Then read the choices."],["notes","Notes questions","Read the goal in the question first. Pick the choice that meets that goal."]]],
 ["Free-response math",[["asked","Underline what is asked","Many misses solve for x when the question wants 2x or x + 3."],["check","Solve, then check a second way","Graph it in Desmos or plug your answer back in."],["entry","Enter it cleanly","Use a decimal or an improper fraction, never a mixed number. If two answers work, enter one."],["blank","Never leave a blank","There is no penalty for a wrong answer."],["cover","Practice without choices","Cover the choices on regular problems and solve them as free response."]]]];
-const DATES=[["2027-01-16","Jan 16","Baseline practice test done","Add the score so the plan can be adjusted."],["2027-02-06","Feb 6","Trial lesson done","Decide on a verbal tutor and book the June math lessons."],["2027-04-30","Spring","Register for August 28 and November 6","Do it once College Board opens registration."],["2027-06-12","Jun 12","Second full practice test","Compare it with the baseline."],["2027-08-07","Aug 7","Go or no-go for August","Look at your practice scores with Appa and decide together. November and December are open too."],["2027-08-28","Aug 28","First SAT","Your first try. There is time for a retake."],["2027-10-15","October","PSAT at school","Ask your school counselor for the date."],["2027-11-06","Nov 6","SAT retake","Your second try, with 10 more weeks of practice."],["2028-03-04","Mar 4, 2028","Second retake","Optional. Only if you want another try."]];
+const DATES=[["2027-01-16","Jan 16","Baseline practice test done","Add the score so the plan can be adjusted."],["2027-02-06","Feb 6","First month done","Look over your mistake log with Appa and pick what to work on next."],["2027-04-30","Spring","Register for August 28 and November 6","Do it once College Board opens registration."],["2027-06-12","Jun 12","Second full practice test","Compare it with the baseline."],["2027-08-07","Aug 7","Go or no-go for August","Look at your practice scores with Appa and decide together. November and December are open too."],["2027-08-28","Aug 28","First SAT","Your first try. There is time for a retake."],["2027-10-15","October","PSAT at school","Ask your school counselor for the date."],["2027-11-06","Nov 6","SAT retake","Your second try, with 10 more weeks of practice."],["2028-03-04","Mar 4, 2028","Second retake","Optional. Only if you want another try."]];
 
 /* ---------- resources ---------- */
 const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
@@ -210,7 +211,7 @@ const RS={
  tu:["Tutorllini","https://www.youtube.com/@Tutorllini","Free","A Desmos course in 23 short lessons, plus math topics with free worksheets."],
  jl:["James Lu SAT",yt("James Lu SAT Desmos guide"),"Free","The channel Reddit users recommend most. Long guides to Desmos and punctuation; watch one part at a time."],
  jw:["JW Math Tutoring",yt("JW Math Tutoring Ultimate Desmos Guide Digital SAT"),"Free on YouTube","A second Desmos guide if the first one doesn't click."],
- sh:["Schoolhouse","https://schoolhouse.world/sat-bootcamp","Free","Live small-group classes with a peer tutor: four weeks, two sessions a week. For section scores from 400 to 690."],
+ sh:["Schoolhouse","https://schoolhouse.world/sat-bootcamp","Free","Live online group classes: four weeks, two sessions a week. For section scores from 400 to 690."],
  pg:["Penguin SAT Prep",yt("Penguin SAT Prep reading writing"),"Free","Grammar rules and reading passages, explained."],
  st:["Strategic Test Prep",yt("Strategic Test Prep digital SAT"),"Free","Strategy walkthroughs for both sections."],
  sl:["Scalar Learning","https://www.youtube.com/c/ScalarLearning","Free","Math problems solved step by step. Pick videos that say digital SAT; many older ones don't match the test."],
@@ -224,16 +225,16 @@ const RS={
  ac:["Acely","","Paid","A large question bank with a set study plan."],
  mt:["Princeton Review, Kaplan or Barron's tests","","Paid","Good for stamina. Don't read much into the scores."]};
 // title, shown first, behind "More options"
-const RG=[["Core tools",["bb","qb","kh"],["tp","op"]],["Desmos calculator",["ls","tu"],["jl","jw"]],["When you want it taught",["sh","pg","st"],["sl","se","hr"]],["Books for a stubborn topic",["em","cp"],["er","pp"]],["Only if you run out of official questions",[],["uw","ac","mt"]]];
+const RG=[["Core tools",["bb","qb","kh"],["tp","op"]],["Desmos calculator",["ls","tu"],["jl","jw"]],["Video lessons",["pg","st"],["sl","se","hr","sh"]],["Books for a stubborn topic",["em","cp"],["er","pp"]],["Only if you run out of official questions",[],["uw","ac","mt"]]];
 const TIPS=["Bluebook scores are the ones to trust. Scores from other tests can run high or low.","Try a new trick on five real questions before you rely on it.","Short videos are good reminders, but they don't replace practice.","Skip anything that asks for money, says \"comment for the link\", or sells real past tests. Show Appa first."];
-const USE={gram:["kh"],app:["bb"],look:["bb"],test:["bb"],des:["ls","tu"],math:["qb","kh"],verbal:["qb","kh"],free:["qb"],modm:["qb"],modv:["qb"],two:["qb"]};
+const USE={lesson:["kh","pg"],mlesson:["kh","tu"],gram:["kh"],app:["bb"],look:["bb"],test:["bb"],des:["ls","tu"],math:["qb","kh"],verbal:["qb","kh"],free:["qb"],modm:["qb"],modv:["qb"],two:["qb"]};
 const link=k=>el("a",{href:RS[k][1],target:"_blank",rel:"noopener",className:"lk"},RS[k][0]);
 function picks(){const s=scores(),l=s[s.length-1];
   if(!l)return["Before your first practice test",[["bb","Take Practice Test 4 in week 2 to see where you are."],["kh","Refresh any rule or topic that feels rusty."],["ls","Get comfortable with Desmos early."]]];
   const v=+l.rw,m=+l.m,o=[];
   const mx=l.k==="psat"?1420:1500;
   if(v+m>=mx)return["Based on your latest test: work on the hardest questions",[["qb","Filter to Hard only, on the types you still miss."],["jl","Learn regressions and sliders in Desmos."],["tp","Practice questions picked from your last test."],["bb","Log every miss from each practice test."]]];
-  if(v<=m+20){o.push(["kh","Review the grammar rule or reading skill you miss most."]);if(v<700)o.push(["sh","Join a free live Reading and Writing class."]);if(v+20<m)o.push(["pg","Watch the video on that topic, then practice it."])}
+  if(v<=m+20){o.push(["kh","Review the grammar rule or reading skill you miss most."]);o.push(["qb","Do 10 questions on that same skill."]);if(v+20<m)o.push(["pg","Watch the video on that topic, then practice it."])}
   if(m<=v+20){o.push(["tu","Work through the Desmos course in order."],["qb","Filter to your weakest math topic. Cover the choices to practice free response."]);if(m<650)o.push(["cp","Use one chapter at a time on a topic that won't stick."])}
   const both=v<=m+20&&m<=v+20;return["Based on your latest test: focus on "+(both?"both sections":v<m?"Reading and Writing":"Math"),o.slice(0,4)]}
 const ropen=new Set();
@@ -295,9 +296,9 @@ function weekBody(w,pre){
   const save=()=>{const t=add.value.trim();if(t){add.value="";add.blur();put("extras",uid(),{w:w.n,t,done:false,ts:Date.now()})}};
   add.addEventListener("keydown",e=>{if(e.key==="Enter")save()});
   box.append(el("div",{className:"row"},add,el("button",{className:"plain",type:"button",on:{click:save}},"Add task"),
-    w.n>=23&&w.n<=33?el("button",{className:"plain",type:"button",on:{click(){put("busy","w"+w.n,busy(w)?null:{ts:Date.now()})}}},busy(w)?"Bring back weekday sessions":"Program week: weekend and lessons only"):null));
+    w.n>=23&&w.n<=33?el("button",{className:"plain",type:"button",on:{click(){put("busy","w"+w.n,busy(w)?null:{ts:Date.now()})}}},busy(w)?"Bring back weekday sessions":"Program week: weekend only"):null));
   const n=el("textarea",{id:pre+w.n+"-note",rows:2,maxLength:800,value:(S.notes["w"+w.n]||{}).t||"",on:{change(e){const t=e.target.value.trim();put("notes","w"+w.n,t?{t}:null)}}});
-  box.append(el("label",{className:"note"},"Notes for my tutor or for me",n));
+  box.append(el("label",{className:"note"},"Notes to myself",n));
   return box;
 }
 
@@ -349,7 +350,7 @@ function paintTac(){const h=$("tacs");keep(h,()=>TAC.forEach(([g,a])=>{h.append(
 function types(){const a=$("m-sec").value==="m"?MT:V;$("m-type").replaceChildren(...a.map(t=>el("option",{},t)))}
 function paintMis(){
   const m=list("mistakes").sort((a,b)=>(b.ts||0)-(a.ts||0)),p=$("pattern"),h=$("mlist");p.textContent="";h.textContent="";
-  if(m.length){const c={},y={};m.forEach(x=>{c[x.type]=(c[x.type]||0)+1;y[x.why]=(y[x.why]||0)+1});const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0],a=top(c),b=top(y),tip={"Content gap":"Ask your tutor to teach it again.","Misread it":"Underline what is asked before solving.","Ran out of time":"Skip, flag and come back."};
+  if(m.length){const c={},y={};m.forEach(x=>{c[x.type]=(c[x.type]||0)+1;y[x.why]=(y[x.why]||0)+1});const top=o=>Object.entries(o).sort((a,b)=>b[1]-a[1])[0],a=top(c),b=top(y),tip={"Content gap":"Watch a lesson on it, then try five more.","Misread it":"Underline what is asked before solving.","Ran out of time":"Skip, flag and come back."};
     p.append(el("div",{className:"gate"},el("b",{},"Work on next: "+a[0]+" ("+a[1]+" of "+m.length+")"),el("div",{},"Most common reason: "+String(b[0]).toLowerCase()+". "+(tip[b[0]]||""))))}
   const v=m.filter(x=>!redoOnly||!x.redone);$("mfilter").setAttribute("aria-pressed",redoOnly);$("mfilter").textContent=redoOnly?"Show all mistakes":"Show only ones to redo";$("mfilter").hidden=!m.length;
   if(!v.length)h.append(el("p",{className:"mute"},m.length?"Every logged mistake has been redone.":"No mistakes logged yet. Start with the baseline test."));
