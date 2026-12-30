@@ -13,6 +13,10 @@ Progress is kept on each device and synced through a private Google Sheet.
 
 Never put the private code in this repository. To replace it, run `newCode` and connect each device again.
 
+## What's hot?
+
+`hot.json` holds the weekly posts. Run `node check-hot.js` before publishing a change. Never add leaked or recalled test questions.
+
 ## Publish
 
 Settings, Pages: deploy from the `main` branch, root folder.
