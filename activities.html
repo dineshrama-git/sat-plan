@@ -95,6 +95,7 @@ dialog::backdrop{background:#000a}
 .log button{border:0;background:none;color:var(--muted);cursor:pointer;min-height:32px;padding:0 6px}
 .lk{color:var(--gold);font-weight:600}
 .prog{font-size:14px;color:var(--muted)}
+.chk{border:1.5px solid var(--ember);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
 .foot{color:var(--muted);font-size:14px;margin:30px 0 40px}
 </style>
 </head>
@@ -160,9 +161,9 @@ const CARDS=[
  {id:"stan",p:"Core",g:"summer",t:"Stanford research role",s:"To do",
   facts:["A research role with a Stanford faculty member for the summer.","It would overlap RMP's Jun 14 to Jul 30 dates if both are full time, so Addy does one of them."],
   steps:["Ask for the role in writing: hours, dates, deliverable","Decide RMP or Stanford once both are known"]},
- {id:"tkd",p:"Support",g:"year",t:"Taekwondo volunteering",s:"In progress",hours:"tkd",
-  facts:["What Addy actually does at the dojang is still to be pinned down: assisting, teaching a class, or running something herself. It decides how this is described on applications."],
-  steps:["Write down her role in one sentence","Log hours every week"]},
+ {id:"tkd",p:"Support",g:"year",t:"Taekwondo and volunteering",s:"In progress",vol:true,
+  facts:["Her log shows she helps teach classes and belt tests at Taekwon Kids, worked a four-day summer clinic, and covered a Friendship Circle session.","Confirm whether she teaches on her own or assists an instructor. If she leads, this moves up to Core."],
+  steps:["Write down her role in one sentence","Add hours after each session"]},
  {id:"ref",p:"Maintain",g:"year",t:"Soccer referee",s:"In progress",hours:"ref",
   facts:["Recertification course must be done by Dec 31, 2026."],
   steps:["Finish the recertification course","Log each game worked"]}
@@ -221,7 +222,7 @@ function paintTop(){
   $("rank").textContent=pct>=100?"Victor":pct>=60?"Finalist":pct>=25?"Contender":"Rookie";
   const raised=sponsors().filter(x=>x.st==="Yes").reduce((a,x)=>a+(+x.amt||0),0),goal=+get("act-goal",{v:0}).v||0;
   $("nRaised").textContent=money(raised);$("nRaisedL").textContent=goal?"of "+money(goal)+" goal":"raised for badminton";
-  $("nHours").textContent=Math.round(["tkd","ref"].reduce((a,k)=>a+hoursOf(k).reduce((b,x)=>b+(+x.h||0),0),0)*10)/10;
+  $("nHours").textContent=Math.round((volTotal()+hoursOf("ref").reduce((b,x)=>b+(+x.h||0),0))*10)/10;
 }
 function paintTrack(){
   const h=$("track");h.replaceChildren();const t=today();
@@ -264,6 +265,7 @@ function fillZone(){
   if(c.link){const ex=c.link[1].startsWith("http"),a=el("a",{className:"lk",href:c.link[1]},c.link[0]);if(ex){a.target="_blank";a.rel="noopener"}body.append(a)}
   if(c.sat)body.append(satModule());
   if(c.money)body.append(fundraiser());
+  if(c.vol)body.append(volModule());
   if(c.hours)body.append(hourLog(c.hours));
   const steps=stepsOf(c);
   if(steps.length){
@@ -307,12 +309,99 @@ function hourLog(key){
   if(list.length)w.append(el("ul",{className:"log"},...list.slice(0,6).map(x=>el("li",{},el("span",{},fmt(x.d||iso(today()))+": "+x.h+" h"+(x.t?", "+x.t:"")),el("button",{type:"button","aria-label":"Remove entry",on:{click(){put(x.id,null)}}},"Remove")))));
   return w;
 }
+
+/* ---------- volunteer hours: Addy's Google Sheet ---------- */
+// Reads and writes her "Volunteer Hours Log" through hours-script.gs. Until it is connected, a copy in hours.json is shown.
+const HV={rows:[],mode:"loading",err:"",all:false,busy:false,snap:""};
+const ls={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+const hUrl=()=>ls.get("hours-url")||window.HOURS_URL||"";
+const hCode=()=>ls.get("hours-code");
+const hOn=()=>!!(hUrl()&&hCode());
+const hFmt=h=>{const m=Math.round(h*60),a=Math.floor(m/60),b=m%60;return a&&b?a+"hr "+b+"min":a?a+"hr":b+"min"};
+function hDate(s){const m=String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[1]-1,+m[2]);return d.getFullYear()===y&&d.getMonth()===+m[1]-1&&d.getDate()===+m[2]?d:null}
+function hTime(s){s=String(s).trim().replace(/;/g,":");const m=s.match(/^(\d{1,2}):(\d{2})$/)||s.match(/^(\d{1,2})(\d{2})$/);if(!m)return null;const h=+m[1],n=+m[2];return h<24&&n<60?h*60+n:null}
+function hLogged(s){s=String(s).trim().toLowerCase();if(/^\d+(\.\d+)?$/.test(s))return +s;const h=s.match(/(\d+(?:\.\d+)?)\s*h/),m=s.match(/(\d+)\s*m/);return h||m?(h?+h[1]:0)+(m?+m[1]/60:0):null}
+function hRow(x){
+  const dt=hDate(x.a),st=hTime(x.b),en=hTime(x.c),lg=hLogged(x.d),calc=st!=null&&en!=null&&en>st?(en-st)/60:null,flags=[];
+  if(!dt)flags.push("That date does not exist");
+  if(lg==null)flags.push("Hours could not be read");
+  else if(calc!=null&&Math.abs(lg-calc)>0.26)flags.push("Start and end give "+hFmt(calc)+", logged "+hFmt(lg));
+  return Object.assign({},x,{dt,lg,calc,flags});
+}
+const hRows=()=>HV.rows.map(hRow);
+const volTotal=()=>hRows().reduce((a,x)=>a+(x.lg||0),0);
+async function hApi(body){
+  const r=await fetch(hUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({code:hCode()},body))});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||"error");return j;
+}
+async function loadHours(){
+  HV.err="";
+  if(hOn()){
+    try{const j=await hApi({op:"list"});HV.rows=j.rows;HV.mode="live";paint();return}
+    catch(e){if(e.message==="code"){ls.set("hours-code","");HV.err="That code did not work."}else HV.err="Can't reach her sheet right now."}
+  }
+  try{const j=await(await fetch("hours.json",{cache:"no-cache"})).json();HV.rows=j.rows;HV.snap=j.asOf}catch(e){HV.rows=[]}
+  HV.mode="snapshot";paint();
+}
+async function hMut(body){
+  HV.busy=true;HV.err="";paint();
+  try{const j=await hApi(body);HV.rows=j.rows}
+  catch(e){
+    const m=e.message;
+    HV.err=m==="format"?"Check the date and the times.":m==="code"?"That code did not work.":m==="changed"||m==="gone"?"Her sheet changed, so I reloaded it.":"Could not save. Try again.";
+    if(m==="code")ls.set("hours-code","");
+    if(m==="changed"||m==="gone"){HV.busy=false;await loadHours();return}
+  }
+  HV.busy=false;paint();
+}
+function volModule(){
+  const w=el("div",{style:"display:flex;flex-direction:column;gap:10px"}),R=hRows(),live=HV.mode==="live",
+    tot=Math.round(R.reduce((a,x)=>a+(x.lg||0),0)*100)/100,bad=R.filter(x=>x.flags.length);
+  w.append(el("div",{},el("b",{},String(tot)),tot===1?" hour":" hours",", "+R.length+(R.length===1?" entry":" entries")+", as logged. ",
+    el("span",{className:"mute"},live?"Connected to her Google Sheet.":HV.mode==="loading"?"Loading.":"Showing a copy from "+(HV.snap||"earlier")+". Connect below to save to her sheet.")));
+  if(HV.err)w.append(el("p",{style:"color:var(--ember);margin:0"},HV.err));
+  if(bad.length)w.append(el("div",{className:"chk"},el("b",{},bad.length+(bad.length===1?" entry":" entries")+" to check in her sheet"),
+    el("ul",{className:"log"},...bad.map(x=>el("li",{},el("span",{},x.a+", "+x.e+": "+x.flags.join("; "))))),
+    el("span",{className:"mute"},"I did not change these. Only she can fix them, and the totals above use the hours as logged.")));
+  const list=R.slice().sort((a,b)=>b.r-a.r),shown=HV.all?list:list.slice(0,6);
+  if(list.length){
+    w.append(el("ul",{className:"log"},...shown.map(x=>el("li",{},
+      el("span",{},x.a+", "+x.d+", "+x.e+(x.f.trim()?": "+x.f.trim():"")+(x.flags.length?" (check)":"")),
+      live?el("button",{type:"button","aria-label":"Remove entry from "+x.a,disabled:HV.busy,on:{click(){if(confirm("Remove this entry from her sheet?\n"+x.a+", "+x.d+", "+x.e))hMut({op:"del",r:x.r,a:x.a,f:x.f})}}},"Remove"):null))));
+    if(list.length>6)w.append(el("button",{type:"button",className:"plain",on:{click(){HV.all=!HV.all;paint()}}},HV.all?"Show fewer":"Show all "+list.length));
+  }
+  if(live){
+    const t=new Date(),d=el("input",{type:"date",required:true,value:iso(t)}),s=el("input",{type:"time",required:true}),e=el("input",{type:"time",required:true}),
+      o=el("input",{required:true,maxLength:80,list:"orgs",value:"Taekwon Kids"}),f=el("input",{maxLength:300,placeholder:"What she did"});
+    w.append(el("form",{className:"mini",on:{submit(ev){ev.preventDefault();
+      const a=hTime(s.value),b=hTime(e.value),dt=hDate(d.value.split("-").slice(1).join("/")+"/"+d.value.split("-")[0]);
+      if(a==null||b==null||b<=a||!dt){HV.err="Check the date, and make sure the end is after the start.";paint();return}
+      hMut({op:"add",row:{a:(dt.getMonth()+1)+"/"+dt.getDate()+"/"+dt.getFullYear(),b:s.value,c:e.value,d:hFmt((b-a)/60),e:o.value.trim(),f:f.value.trim()}})}}},
+      el("datalist",{id:"orgs"},el("option",{value:"Taekwon Kids"}),el("option",{value:"Friendship Circle"})),
+      el("label",{},"Date",d),el("label",{},"Start",s),el("label",{},"End",e),
+      el("label",{style:"flex-basis:100%"},"Organization",o),el("label",{style:"flex-basis:100%"},"Description",f),
+      el("button",{className:"btn",disabled:HV.busy},HV.busy?"Saving":"Add to her sheet")));
+    w.append(el("button",{type:"button",className:"plain",on:{click(){ls.set("hours-code","");loadHours()}}},"Disconnect this device"));
+  }else{
+    const u=el("input",{placeholder:"https://script.google.com/macros/s/.../exec",value:ls.get("hours-url")}),c=el("input",{placeholder:"Private code",autocomplete:"off"});
+    w.append(el("form",{className:"mini",on:{submit(ev){ev.preventDefault();
+      if(!window.HOURS_URL&&u.value.trim())ls.set("hours-url",u.value.trim());
+      if(c.value.trim())ls.set("hours-code",c.value.trim());
+      HV.mode="loading";loadHours()}}},
+      window.HOURS_URL?null:el("label",{style:"flex-basis:100%"},"Web address of her hours script",u),
+      el("label",{style:"flex-basis:100%"},"Private code",c),
+      el("button",{className:"btn"},"Connect to her sheet")));
+  }
+  return w;
+}
+
 function paint(){paintTop();paintTrack();paintMap();if(openId&&$("dlg").open)fillZone()}
 
 /* ---------- start ---------- */
 $("dlg").addEventListener("close",()=>{openId=null});
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
 (async()=>{
+  loadHours();
   try{db=await claude.use("db")}catch(e){}
   if(!db){$("save").textContent="This browser can't save";$("save").className="warn";paint();return}
   db.collection("notes").onSnapshot(s=>{
