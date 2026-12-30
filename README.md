@@ -21,16 +21,8 @@ Never put the private code in this repository. To replace it, run `newCode` and 
 
 Settings, Pages: deploy from the `main` branch, root folder.
 
-## Hours log (Addy's Google Sheet)
+## Hours log
 
-`activities.html` shows her volunteer hours and can add or remove rows in her "Volunteer Hours Log" sheet. Until it is connected it shows a copy of the sheet from `hours.json`.
+Her volunteer hours live in the dashboard (the "Taekwondo and volunteering" zone) and sync like her other progress. The first time it loads, `hours.json`, a copy of her "Volunteer Hours Log" sheet, is added once. After that she adds, edits and removes entries on the dashboard, and "Download as CSV" gives her the rows to paste into her sheet.
 
-Her sheet belongs to her Google account, so the script has to be set up from that account:
-
-1. Signed in as Addy, open the sheet, then Extensions, Apps Script. Replace the sample code with `hours-script.gs` and save.
-2. Choose the function `setup` and press Run. Allow access when asked. The log shows a private code.
-3. Deploy, New deployment, Web app. Execute as: Me. Who has access: Anyone. Copy the address that ends in `/exec`.
-4. Put that address in `config.js` as `HOURS_URL`, so every device has it.
-5. On each device, open a zone called "Taekwondo and volunteering" in the dashboard and enter the private code under "Connect to her sheet".
-
-Never put the private code in this repository. To replace it, run `newCode` and connect each device again. New rows are written as plain text in the same six columns (Date, Start, End, Hours, Organization, Description).
+`hours-script.gs` is an optional script that could write to her Google Sheet directly. It is not used.

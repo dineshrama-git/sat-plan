@@ -310,13 +310,9 @@ function hourLog(key){
   return w;
 }
 
-/* ---------- volunteer hours: Addy's Google Sheet ---------- */
-// Reads and writes her "Volunteer Hours Log" through hours-script.gs. Until it is connected, a copy in hours.json is shown.
-const HV={rows:[],mode:"loading",err:"",all:false,busy:false,snap:""};
-const ls={get(k){try{return localStorage.getItem(k)||""}catch(e){return ""}},set(k,v){try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
-const hUrl=()=>ls.get("hours-url")||window.HOURS_URL||"";
-const hCode=()=>ls.get("hours-code");
-const hOn=()=>!!(hUrl()&&hCode());
+/* ---------- volunteer hours: kept in the dashboard, seeded from Addy's Google Sheet ---------- */
+// Entries live in the synced store as act-vol-<id>. hours.json is a one-time copy of her sheet, loaded the first time.
+const HV={snap:[],all:false,edit:null,err:"",seeded:false};
 const hFmt=h=>{const m=Math.round(h*60),a=Math.floor(m/60),b=m%60;return a&&b?a+"hr "+b+"min":a?a+"hr":b+"min"};
 function hDate(s){const m=String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;const d=new Date(y,+m[1]-1,+m[2]);return d.getFullYear()===y&&d.getMonth()===+m[1]-1&&d.getDate()===+m[2]?d:null}
 function hTime(s){s=String(s).trim().replace(/;/g,":");const m=s.match(/^(\d{1,2}):(\d{2})$/)||s.match(/^(\d{1,2})(\d{2})$/);if(!m)return null;const h=+m[1],n=+m[2];return h<24&&n<60?h*60+n:null}
@@ -328,86 +324,79 @@ function hRow(x){
   else if(calc!=null&&Math.abs(lg-calc)>0.26)flags.push("Start and end give "+hFmt(calc)+", logged "+hFmt(lg));
   return Object.assign({},x,{dt,lg,calc,flags});
 }
-const hRows=()=>HV.rows.map(hRow);
+const hRows=()=>{
+  const live=Object.entries(N).filter(([id])=>id.startsWith("act-vol-")).map(([id,v])=>Object.assign({id,r:+(id.split("-s")[1]||0)},v));
+  const base=db?live:HV.snap.map(x=>Object.assign({id:"snap-"+x.r},x));
+  return base.map(hRow).sort((p,q)=>{const a=p.dt?+p.dt:0,b=q.dt?+q.dt:0;return b-a||q.r-p.r});
+};
 const volTotal=()=>hRows().reduce((a,x)=>a+(x.lg||0),0);
-async function hApi(body){
-  const r=await fetch(hUrl(),{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({code:hCode()},body))});
-  const j=await r.json();if(!j.ok)throw new Error(j.error||"error");return j;
+async function loadSnap(){try{HV.snap=(await(await fetch("hours.json",{cache:"no-cache"})).json()).rows}catch(e){HV.snap=[]}}
+async function seedHours(){
+  if(!db||N["act-volseed"]||HV.seeded)return;
+  HV.seeded=true;
+  if(!HV.snap.length)await loadSnap();
+  if(!HV.snap.length||N["act-volseed"])return;
+  HV.snap.forEach(x=>put("act-vol-s"+x.r,{a:x.a,b:x.b,c:x.c,d:x.d,e:x.e,f:x.f}));
+  put("act-volseed",{at:iso(today()),n:HV.snap.length});
 }
-async function loadHours(){
-  HV.err="";
-  if(hOn()){
-    try{const j=await hApi({op:"list"});HV.rows=j.rows;HV.mode="live";paint();return}
-    catch(e){if(e.message==="code"){ls.set("hours-code","");HV.err="That code did not work."}else HV.err="Can't reach her sheet right now."}
-  }
-  try{const j=await(await fetch("hours.json",{cache:"no-cache"})).json();HV.rows=j.rows;HV.snap=j.asOf}catch(e){HV.rows=[]}
-  HV.mode="snapshot";paint();
-}
-async function hMut(body){
-  HV.busy=true;HV.err="";paint();
-  try{const j=await hApi(body);HV.rows=j.rows}
-  catch(e){
-    const m=e.message;
-    HV.err=m==="format"?"Check the date and the times.":m==="code"?"That code did not work.":m==="changed"||m==="gone"?"Her sheet changed, so I reloaded it.":"Could not save. Try again.";
-    if(m==="code")ls.set("hours-code","");
-    if(m==="changed"||m==="gone"){HV.busy=false;await loadHours();return}
-  }
-  HV.busy=false;paint();
+function hCsv(){
+  const q=v=>'"'+String(v||"").replace(/"/g,'""')+'"',rows=hRows().slice().reverse();
+  const t="Date,Start,End,Hours,Organization,Description\n"+rows.map(x=>[x.a,x.b,x.c,x.d,x.e,x.f].map(q).join(",")).join("\n");
+  const u=URL.createObjectURL(new Blob([t],{type:"text/csv"})),a=el("a",{href:u,download:"Volunteer_Hours_Log.csv"});
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
 }
 function volModule(){
-  const w=el("div",{style:"display:flex;flex-direction:column;gap:10px"}),R=hRows(),live=HV.mode==="live",
+  const w=el("div",{style:"display:flex;flex-direction:column;gap:10px"}),R=hRows(),
     tot=Math.round(R.reduce((a,x)=>a+(x.lg||0),0)*100)/100,bad=R.filter(x=>x.flags.length);
-  w.append(el("div",{},el("b",{},String(tot)),tot===1?" hour":" hours",", "+R.length+(R.length===1?" entry":" entries")+", as logged. ",
-    el("span",{className:"mute"},live?"Connected to her Google Sheet.":HV.mode==="loading"?"Loading.":"Showing a copy from "+(HV.snap||"earlier")+". Connect below to save to her sheet.")));
+  w.append(el("div",{},el("b",{},String(tot)),tot===1?" hour":" hours",", "+R.length+(R.length===1?" entry":" entries")+", as logged."));
+  if(!db)w.append(el("p",{className:"mute",style:"margin:0"},"Showing a read-only copy of her sheet. Saving is not available in this browser."));
   if(HV.err)w.append(el("p",{style:"color:var(--ember);margin:0"},HV.err));
-  if(bad.length)w.append(el("div",{className:"chk"},el("b",{},bad.length+(bad.length===1?" entry":" entries")+" to check in her sheet"),
-    el("ul",{className:"log"},...bad.map(x=>el("li",{},el("span",{},x.a+", "+x.e+": "+x.flags.join("; "))))),
-    el("span",{className:"mute"},"I did not change these. Only she can fix them, and the totals above use the hours as logged.")));
-  const list=R.slice().sort((a,b)=>b.r-a.r),shown=HV.all?list:list.slice(0,6);
-  if(list.length){
+  if(bad.length)w.append(el("div",{className:"chk"},el("b",{},bad.length+(bad.length===1?" entry":" entries")+" to fix"),
+    el("ul",{className:"log"},...bad.map(x=>el("li",{},el("span",{},x.a+", "+x.e+": "+x.flags.join("; ")),el("button",{type:"button",on:{click(){HV.edit=x.id;HV.err="";paint()}}},"Fix")))),
+    el("span",{className:"mute"},"Totals use the hours as logged until these are fixed.")));
+  const shown=HV.all?R:R.slice(0,6);
+  if(R.length){
     w.append(el("ul",{className:"log"},...shown.map(x=>el("li",{},
       el("span",{},x.a+", "+x.d+", "+x.e+(x.f.trim()?": "+x.f.trim():"")+(x.flags.length?" (check)":"")),
-      live?el("button",{type:"button","aria-label":"Remove entry from "+x.a,disabled:HV.busy,on:{click(){if(confirm("Remove this entry from her sheet?\n"+x.a+", "+x.d+", "+x.e))hMut({op:"del",r:x.r,a:x.a,f:x.f})}}},"Remove"):null))));
-    if(list.length>6)w.append(el("button",{type:"button",className:"plain",on:{click(){HV.all=!HV.all;paint()}}},HV.all?"Show fewer":"Show all "+list.length));
+      db?el("span",{},el("button",{type:"button","aria-label":"Edit entry from "+x.a,on:{click(){HV.edit=x.id;HV.err="";paint()}}},"Edit")," ",
+        el("button",{type:"button","aria-label":"Remove entry from "+x.a,on:{click(){if(confirm("Remove this entry?\n"+x.a+", "+x.d+", "+x.e)){if(HV.edit===x.id)HV.edit=null;put(x.id,null)}}}},"Remove")):null))));
+    if(R.length>6)w.append(el("button",{type:"button",className:"plain",on:{click(){HV.all=!HV.all;paint()}}},HV.all?"Show fewer":"Show all "+R.length));
   }
-  if(live){
-    const t=new Date(),d=el("input",{type:"date",required:true,value:iso(t)}),s=el("input",{type:"time",required:true}),e=el("input",{type:"time",required:true}),
-      o=el("input",{required:true,maxLength:80,list:"orgs",value:"Taekwon Kids"}),f=el("input",{maxLength:300,placeholder:"What she did"});
+  if(db){
+    const cur=HV.edit?R.find(x=>x.id===HV.edit):null,dd=cur&&cur.dt?iso(cur.dt):iso(today()),
+      tm=v=>{const m=hTime(v||"");return m==null?"":String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0")},
+      d=el("input",{type:"date",required:true,value:dd}),s=el("input",{type:"time",required:true,value:cur?tm(cur.b):""}),e=el("input",{type:"time",required:true,value:cur?tm(cur.c):""}),
+      o=el("input",{required:true,maxLength:80,list:"orgs",value:cur?cur.e:"Taekwon Kids"}),f=el("input",{maxLength:300,placeholder:"What she did",value:cur?cur.f.trim():""});
+    w.append(el("b",{},cur?"Fix this entry":"Add hours"));
     w.append(el("form",{className:"mini",on:{submit(ev){ev.preventDefault();
-      const a=hTime(s.value),b=hTime(e.value),dt=hDate(d.value.split("-").slice(1).join("/")+"/"+d.value.split("-")[0]);
-      if(a==null||b==null||b<=a||!dt){HV.err="Check the date, and make sure the end is after the start.";paint();return}
-      hMut({op:"add",row:{a:(dt.getMonth()+1)+"/"+dt.getDate()+"/"+dt.getFullYear(),b:s.value,c:e.value,d:hFmt((b-a)/60),e:o.value.trim(),f:f.value.trim()}})}}},
+      const a=hTime(s.value),b=hTime(e.value),p=d.value.split("-");
+      if(a==null||b==null||b<=a||p.length<3){HV.err="Check the date, and make sure the end is after the start.";paint();return}
+      HV.err="";
+      put(cur?cur.id:"act-vol-"+uid(),{a:(+p[1])+"/"+(+p[2])+"/"+p[0],b:s.value,c:e.value,d:hFmt((b-a)/60),e:o.value.trim(),f:f.value.trim()});
+      HV.edit=null;paint()}}},
       el("datalist",{id:"orgs"},el("option",{value:"Taekwon Kids"}),el("option",{value:"Friendship Circle"})),
       el("label",{},"Date",d),el("label",{},"Start",s),el("label",{},"End",e),
       el("label",{style:"flex-basis:100%"},"Organization",o),el("label",{style:"flex-basis:100%"},"Description",f),
-      el("button",{className:"btn",disabled:HV.busy},HV.busy?"Saving":"Add to her sheet")));
-    w.append(el("button",{type:"button",className:"plain",on:{click(){ls.set("hours-code","");loadHours()}}},"Disconnect this device"));
-  }else{
-    const u=el("input",{placeholder:"https://script.google.com/macros/s/.../exec",value:ls.get("hours-url")}),c=el("input",{placeholder:"Private code",autocomplete:"off"});
-    w.append(el("form",{className:"mini",on:{submit(ev){ev.preventDefault();
-      if(!window.HOURS_URL&&u.value.trim())ls.set("hours-url",u.value.trim());
-      if(c.value.trim())ls.set("hours-code",c.value.trim());
-      HV.mode="loading";loadHours()}}},
-      window.HOURS_URL?null:el("label",{style:"flex-basis:100%"},"Web address of her hours script",u),
-      el("label",{style:"flex-basis:100%"},"Private code",c),
-      el("button",{className:"btn"},"Connect to her sheet")));
+      el("button",{className:"btn"},cur?"Save changes":"Add"),
+      cur?el("button",{type:"button",className:"plain",on:{click(){HV.edit=null;paint()}}},"Cancel"):null));
   }
+  w.append(el("button",{type:"button",className:"plain",on:{click:hCsv}},"Download as CSV for her sheet"));
   return w;
 }
-
 function paint(){paintTop();paintTrack();paintMap();if(openId&&$("dlg").open)fillZone()}
 
 /* ---------- start ---------- */
 $("dlg").addEventListener("close",()=>{openId=null});
 $("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
 (async()=>{
-  loadHours();
+  loadSnap().then(paint);
   try{db=await claude.use("db")}catch(e){}
   if(!db){$("save").textContent="This browser can't save";$("save").className="warn";paint();return}
   db.collection("notes").onSnapshot(s=>{
     Object.keys(N).forEach(k=>delete N[k]);
     s.docs.forEach(d=>{if(d.exists&&d.id.startsWith("act-"))N[d.id]=Object.assign({},d.data())});
     paint();
+    seedHours();
   });
   paint();
 })();
