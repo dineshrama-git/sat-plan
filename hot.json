@@ -1,70 +1,234 @@
 {
-  "updated": "2026-12-30",
-  "pulse": {
-    "text": "After the December 5 test, many students said the second Reading and Writing module was the toughest part: it felt long and time ran short. Math got mixed reviews.",
-    "source": "PrepGenix, from about 1,700 student comments"
+ "updated": "2026-12-30",
+ "top": [
+  "SAT score reports add a science score in spring 2027. It uses the same questions and doesn’t change your total, so there’s nothing extra to study.",
+  "For transition questions, decide how the two ideas connect before you look at the choices.",
+  "In math, reread the last line before you answer. Many misses solve for x when the question wants something else."
+ ],
+ "pulse": {
+  "text": "After the December 5 test, many students said the second Reading and Writing module was the toughest part: it felt long and time ran short. Math got mixed reviews.",
+  "source": "PrepGenix, from about 1,700 student comments"
+ },
+ "items": [
+  {
+   "topic": "Test reactions",
+   "title": "A tutor took the December SAT",
+   "by": "Strategic Test Prep",
+   "url": "https://www.strategictestprep.com/post/december-sat-2026-recap-tutor-reaction-test-difficulty-what-students-should-study-next",
+   "date": "2026-12",
+   "takeaways": [
+    "“Complete the text” questions were a big challenge. If an answer only works when you assume something extra, cross it out.",
+    "Math had more statistics than expected. Desmos can’t do the thinking there, so know what the numbers mean.",
+    "For notes questions, start with the goal in the question. Often you won’t need the notes at all."
+   ]
   },
-  "items": [
-    {
-      "kind": "Test reaction",
-      "title": "A tutor took the December SAT",
-      "by": "Strategic Test Prep",
-      "url": "https://www.strategictestprep.com/post/december-sat-2026-recap-tutor-reaction-test-difficulty-what-students-should-study-next",
-      "date": "2026-12",
-      "takeaways": [
-        "“Complete the text” questions were a big challenge. If an answer only works when you assume something extra, cross it out.",
-        "Math had more statistics than expected. Desmos can’t do the thinking there, so know what the numbers mean.",
-        "For notes questions, start with the goal in the question. Often you won’t need the notes at all."
-      ]
-    },
-    {
-      "kind": "Grammar",
-      "title": "Ten grammar traps",
-      "by": "Strategic Test Prep",
-      "url": "https://www.strategictestprep.com/post/10-sat-grammar-traps-that-cost-students-easy-points",
-      "date": "2026-07",
-      "takeaways": [
-        "Name what’s being tested first: punctuation, verbs, transitions or apostrophes. Then look at the choices.",
-        "A comma alone can’t join two full sentences. A period or semicolon can.",
-        "A pause is not a reason for a comma. Look for a rule that calls for one.",
-        "If a side comment opens with a dash, it closes with a dash. The same goes for commas."
-      ]
-    },
-    {
-      "kind": "Grammar",
-      "title": "Grammar battle: two tutors, hard questions",
-      "by": "Strategic Test Prep and Penguin Test Prep",
-      "url": "https://www.strategictestprep.com/post/sat-grammar-battle-solving-the-hardest-digital-sat-questions",
-      "date": "2026-05",
-      "takeaways": [
-        "The right answer can sound odd. Trust the rule over your ear.",
-        "Lost in a long sentence? Cross out the extra phrases until only the subject and verb are left.",
-        "Even the tutors slipped when they rushed, so go back to the ones you flagged."
-      ]
-    },
-    {
-      "kind": "Reading",
-      "title": "Reading and vocabulary habits",
-      "by": "Strategic Test Prep",
-      "url": "https://www.strategictestprep.com/post/complete-sat-english-strategies-guide-to-boost-your-score-in-2026",
-      "date": "2026-03",
-      "takeaways": [
-        "Look at the question before the passage, so you know what you’re hunting for.",
-        "For vocabulary, put your own word in the blank first. Then find its closest match.",
-        "Try doing the quick grammar and transition questions first, and save the hardest passages for the end."
-      ]
-    },
-    {
-      "kind": "Math",
-      "title": "When to use Desmos, and when to skip it",
-      "by": "Sharp",
-      "url": "https://getsharp.app/blog/how-to-use-desmos-on-the-sat",
-      "date": "2026-02",
-      "takeaways": [
-        "Two equations? Graph both and read the point where they cross.",
-        "For “what value of k” questions, drag a slider until it fits, then type the number in to check.",
-        "Skip it for quick arithmetic and for questions about what an answer means."
-      ]
-    }
-  ]
+  {
+   "topic": "News",
+   "title": "What’s changing on the SAT",
+   "by": "College Board",
+   "url": "https://satsuite.collegeboard.org/sat/testing-staff/changes",
+   "date": "2026-08",
+   "takeaways": [
+    "The new science score isn’t part of your total, and it isn’t sent to colleges with your scores.",
+    "You can now resize the calculator in Bluebook, and zoom in on charts and graphs. Try both in a practice test.",
+    "The page lists no change to test timing for students."
+   ]
+  },
+  {
+   "topic": "Math",
+   "title": "Easy math points people lose",
+   "by": "Rath Tutoring",
+   "url": "https://www.rathtutoring.com/rath-tutoring-blog/digital-sat-math-common-mistakes",
+   "date": "2026-12",
+   "takeaways": [
+    "Dividing an inequality by a negative number? Flip the sign.",
+    "(x + 3)² is not x² + 9. Write out the multiplication.",
+    "If you squared both sides, test each answer in the original equation. Some won’t work."
+   ]
+  },
+  {
+   "topic": "Math",
+   "title": "Statistics and percents, made simple",
+   "by": "Albert",
+   "url": "https://www.albert.io/blog/digital-sat-math-problem-solving-and-data-analysis-cheat-sheet/",
+   "date": "2026-11",
+   "takeaways": [
+    "Percent change always divides by the starting value.",
+    "One very large or small number moves the mean a lot and the median very little.",
+    "Random assignment lets a study claim a cause. Random selection lets it speak for a whole group."
+   ]
+  },
+  {
+   "topic": "Grammar",
+   "title": "Ten grammar traps",
+   "by": "Strategic Test Prep",
+   "url": "https://www.strategictestprep.com/post/10-sat-grammar-traps-that-cost-students-easy-points",
+   "date": "2026-07",
+   "takeaways": [
+    "A comma alone can’t join two full sentences. A period or semicolon can.",
+    "A pause is not a reason for a comma. Look for a rule that calls for one.",
+    "If a side comment opens with a dash, it closes with a dash. The same goes for commas."
+   ]
+  },
+  {
+   "topic": "Reading and writing",
+   "title": "Transition questions, step by step",
+   "by": "Test Innovators",
+   "url": "https://testinnovators.com/blog/digital-sat-reading-writing-transitions/",
+   "date": "2026-05",
+   "takeaways": [
+    "Say each sentence in your own words first.",
+    "Ask what the blank sentence is doing: adding, contrasting, giving an example or showing a result.",
+    "Don’t skip a sentence because the passage is short. One missed line can change the answer."
+   ]
+  }
+ ],
+ "best": [
+  {
+   "topic": "Reading and writing",
+   "text": "For transitions, name the link between the ideas first. Then read the choices.",
+   "by": [
+    "Strategic Test Prep",
+    "Test Innovators"
+   ]
+  },
+  {
+   "topic": "Reading and writing",
+   "text": "Practice your pacing for the second module. It’s often harder and feels shorter on time.",
+   "by": [
+    "Strategic Test Prep",
+    "PrepGenix"
+   ]
+  },
+  {
+   "topic": "Reading and writing",
+   "text": "Look at the question before the passage, so you know what you’re hunting for.",
+   "by": [
+    "Strategic Test Prep"
+   ]
+  },
+  {
+   "topic": "Reading and writing",
+   "text": "For vocabulary, put your own word in the blank first. Then find its closest match.",
+   "by": [
+    "Strategic Test Prep"
+   ]
+  },
+  {
+   "topic": "Reading and writing",
+   "text": "Cross out answers that go further than the text does.",
+   "by": [
+    "Strategic Test Prep"
+   ]
+  },
+  {
+   "topic": "Reading and writing",
+   "text": "Two choices that do the same job, like “however” and “nevertheless”, are usually both wrong.",
+   "by": [
+    "Strategic Test Prep"
+   ]
+  },
+  {
+   "topic": "Grammar",
+   "text": "Trust the rule over your ear. The right answer can sound odd.",
+   "by": [
+    "Strategic Test Prep and Penguin Test Prep"
+   ]
+  },
+  {
+   "topic": "Grammar",
+   "text": "In a long sentence, cross out the extra phrases until only the subject and verb are left.",
+   "by": [
+    "Strategic Test Prep and Penguin Test Prep"
+   ]
+  },
+  {
+   "topic": "Grammar",
+   "text": "An opening phrase must describe the noun right after the comma.",
+   "by": [
+    "Strategic Test Prep"
+   ]
+  },
+  {
+   "topic": "Grammar",
+   "text": "Sort out the apostrophe first: one owner, several owners or no owner.",
+   "by": [
+    "Strategic Test Prep"
+   ]
+  },
+  {
+   "topic": "Math",
+   "text": "Skip Desmos for quick arithmetic. Doing it by hand can be faster.",
+   "by": [
+    "Sharp",
+    "Rath Tutoring"
+   ]
+  },
+  {
+   "topic": "Math",
+   "text": "Put your answer back into the original equation to check it.",
+   "by": [
+    "Sharp",
+    "Rath Tutoring"
+   ]
+  },
+  {
+   "topic": "Math",
+   "text": "Two equations? Graph both and read the point where they cross.",
+   "by": [
+    "Sharp"
+   ]
+  },
+  {
+   "topic": "Math",
+   "text": "For “what value of k” questions, drag a slider until it fits, then type the number in to check.",
+   "by": [
+    "Sharp"
+   ]
+  },
+  {
+   "topic": "Math",
+   "text": "Circle problems: check whether you were given the radius or the diameter.",
+   "by": [
+    "Rath Tutoring"
+   ]
+  },
+  {
+   "topic": "Math",
+   "text": "54% with a 3-point margin of error means the real number is probably between 51% and 57%.",
+   "by": [
+    "Albert"
+   ]
+  },
+  {
+   "topic": "Study habits",
+   "text": "After a practice test, write down which question types slowed you down while it’s fresh.",
+   "by": [
+    "Strategic Test Prep",
+    "PrepGenix"
+   ]
+  },
+  {
+   "topic": "Study habits",
+   "text": "Keep a log of every miss with a short note on why. Read it before the real test.",
+   "by": [
+    "Safwan Samsudeen, student"
+   ]
+  },
+  {
+   "topic": "Study habits",
+   "text": "Spend more time on weak skills than on ones you already know.",
+   "by": [
+    "Strategic Test Prep",
+    "Safwan Samsudeen, student"
+   ]
+  },
+  {
+   "topic": "Study habits",
+   "text": "Practice typing in free-response answers in Bluebook, especially fractions and negatives.",
+   "by": [
+    "Rath Tutoring"
+   ]
+  }
+ ]
 }

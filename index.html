@@ -117,7 +117,7 @@ form label{font-size:14px;font-weight:500}form .w2{grid-column:span 2}form .w4{g
 <section id="s-tactics" hidden><h2>Skills to master</h2><p class="mute">Watch a short lesson on each one, then practice it. Mark “Got it” once you use it without thinking in a timed set.</p><div id="tacs"></div></section>
 
 <style>
-.hot{padding:18px 0;border-top:1px solid var(--line)}.hot h3{margin:0;font-size:22px}.hot ul{margin:8px 0;padding-left:20px}.hot li{margin:6px 0}.hot .lk{display:inline-block;padding:6px 0}.lk{color:var(--teal);font-weight:600}.use{display:block;font-size:14px;color:var(--muted);margin-top:2px}.tick.on .use{display:none}
+.key{color:var(--teal)}.gate ul{margin:8px 0 2px;padding-left:20px}.gate li{margin:6px 0}.hot ul{margin:8px 0;padding-left:20px}.hot li{margin:6px 0}.hot .lk{display:inline-block;padding:6px 0}.lk{color:var(--teal);font-weight:600}.use{display:block;font-size:14px;color:var(--muted);margin-top:2px}.tick.on .use{display:none}
 .res{display:grid;grid-template-columns:minmax(0,1fr) 8em 5em;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
 .more>summary{display:flex;color:var(--teal);font-weight:600}.more>summary::after{content:"+";margin-left:auto;font-size:22px}.more[open]>summary::after{content:"\2212"}
 .tips{margin:0;padding-left:1.2em;max-width:68ch}.tips li{margin:6px 0}
@@ -393,8 +393,15 @@ async function hot(){const h=$("hot"),fail=()=>{h.textContent="";h.append(el("p"
   try{const q=await fetch("hot.json",{cache:"no-cache"});if(!q.ok)throw 0;const d=await q.json(),mon=(v,o)=>new Date(v+"T12:00").toLocaleDateString("en-US",o);
     const L=d.items.filter(x=>/^https:\/\//.test(x.url)&&x.title);if(!L.length)throw 0;h.textContent="";
     $("hotd").textContent="Updated "+mon(d.updated,{month:"long",day:"numeric"})+".";
-    if(d.pulse&&d.pulse.text)h.append(el("div",{className:"gate"},el("strong",{},"What people are saying"),el("div",{},d.pulse.text),d.pulse.source?el("div",{className:"mute"},d.pulse.source):null));
-    L.forEach(x=>h.append(el("div",{className:"hot"},el("h3",{},x.title),el("div",{className:"mute"},[x.kind,x.by,x.date&&mon(x.date+"-01",{month:"short",year:"numeric"})].filter(Boolean).join(", ")),el("ul",{},...(x.takeaways||[]).map(t=>el("li",{},t))),el("a",{className:"lk",href:x.url,target:"_blank",rel:"noopener","aria-label":"Source: "+x.title},"Source"))));
+    const box=(t,...k)=>el("div",{className:"gate"},el("strong",{},t),...k),fold=(t,n,...k)=>el("details",{className:"more"},el("summary",{},t+(n?" ("+n+")":"")),el("div",{className:"hot"},...k)),ul=a=>el("ul",{},...a.map(t=>el("li",{},...[].concat(t))));
+    if((d.top||[]).length)h.append(box("Three things to know",ul(d.top)));
+    if(d.pulse&&d.pulse.text)h.append(el("p",{},el("strong",{},"What people are saying: "),d.pulse.text+" ",el("span",{className:"mute"},"("+d.pulse.source+")")));
+    h.append(el("h3",{className:"sub"},"New picks"));
+    L.forEach(x=>h.append(fold(x.title,0,el("div",{className:"mute"},[x.topic,x.by,x.date&&mon(x.date+"-01",{month:"short",year:"numeric"})].filter(Boolean).join(", ")),ul(x.takeaways||[]),el("a",{className:"lk",href:x.url,target:"_blank",rel:"noopener","aria-label":"Source: "+x.title},"Source"))));
+    const none=["Test reactions","Student stories","Reading and writing","Grammar","Math","News"].filter(t=>!L.some(x=>x.topic===t));
+    if(none.length)h.append(el("p",{className:"mute"},"Also checked, nothing new: "+none.join(", ").toLowerCase()+"."));
+    const B=d.best||[];if(B.length){h.append(el("h3",{className:"sub"},"Best tips so far"),el("p",{className:"mute"},"Every good tip stays here. “Key” means more than one source says it."));
+      [...new Set(B.map(x=>x.topic))].forEach(t=>{const a=B.filter(x=>x.topic===t).sort((p,q)=>(q.by.length>1)-(p.by.length>1));h.append(fold(t,a.length,ul(a.map(x=>[x.by.length>1?el("strong",{className:"key"},"Key: "):"",x.text,el("span",{className:"use"},x.by.join(", "))]))))})}
   }catch{fail()}}
 
 /* ---------- events ---------- */

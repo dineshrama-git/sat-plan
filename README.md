@@ -15,7 +15,7 @@ Never put the private code in this repository. To replace it, run `newCode` and 
 
 ## What's hot?
 
-`hot.json` holds the weekly posts. Run `node check-hot.js` before publishing a change. Never add leaked or recalled test questions.
+`hot.json` holds the weekly update: `top` (three things to know), `pulse`, `items` (new picks) and `best` (tips that stay). A tip shows as Key when `by` lists two independent sources. Run `node check-hot.js` before publishing a change. Never add leaked or recalled test questions.
 
 ## Publish
 
