@@ -117,16 +117,14 @@ form label{font-size:14px;font-weight:500}form .w2{grid-column:span 2}form .w4{g
 <section id="s-tactics" hidden><h2>Skills to master</h2><p class="mute">Watch a short lesson on each one, then practice it. Mark “Got it” once you use it without thinking in a timed set.</p><div id="tacs"></div></section>
 
 <style>
-.crew{display:flex;flex-wrap:wrap;gap:4px 22px}.crew a{padding:8px 0}.lk{color:var(--teal);font-weight:600}.use{display:block;font-size:14px;color:var(--muted);margin-top:2px}.tick.on .use{display:none}
+.hot{padding:18px 0;border-top:1px solid var(--line)}.hot h3{margin:0;font-size:22px}.hot ul{margin:8px 0;padding-left:20px}.hot li{margin:6px 0}.hot .lk{display:inline-block;padding:6px 0}.lk{color:var(--teal);font-weight:600}.use{display:block;font-size:14px;color:var(--muted);margin-top:2px}.tick.on .use{display:none}
 .res{display:grid;grid-template-columns:minmax(0,1fr) 8em 5em;gap:4px 16px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
 .more>summary{display:flex;color:var(--teal);font-weight:600}.more>summary::after{content:"+";margin-left:auto;font-size:22px}.more[open]>summary::after{content:"\2212"}
 .tips{margin:0;padding-left:1.2em;max-width:68ch}.tips li{margin:6px 0}
 .go{display:grid;place-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--line);border-radius:8px;color:var(--teal);font-weight:600;text-decoration:none}
 @media(max-width:560px){.res{grid-template-columns:minmax(0,1fr) auto}.res>.mute{grid-row:2;grid-column:1}.res>.go{grid-row:1/3;grid-column:2}}
 </style>
-<section id="s-hot" hidden><h2>What’s hot?</h2><p class="mute">Fresh posts from SAT takers and tutors, picked every week. <span id="hotd"></span></p><div id="hot"></div>
-<h3 class="sub">Newest from the creators</h3><p class="mute">These pages always show the latest videos.</p><p class="crew"><a class="lk" target="_blank" rel="noopener" href="https://www.youtube.com/@StrategicTestPrep/videos">Strategic Test Prep</a><a class="lk" target="_blank" rel="noopener" href="https://www.youtube.com/channel/UCy0sBL6X8dxIGXrkJZN4urQ/videos">James Lu SAT</a><a class="lk" target="_blank" rel="noopener" href="https://www.youtube.com/setteletutoring">Settele Tutoring</a><a class="lk" target="_blank" rel="noopener" href="https://www.youtube.com/@PenguinTestPrep/videos">Penguin Test Prep</a></p>
-<p class="mute">Skip any post or comment that shares real test questions. College Board doesn’t allow it.</p></section>
+<section id="s-hot" hidden><h2>What’s hot?</h2><p class="mute">Takeaways from SAT takers and tutors, picked every week. <span id="hotd"></span></p><div id="hot"></div></section>
 <section id="s-resources" hidden><h2>Your supplies</h2><p class="mute">Start with the free official tools. The suggestions change as you add scores.</p><div id="rlist"></div></section>
 
 <section id="s-mistakes" hidden><h2>Field notes</h2><p class="mute">Log every miss. The pattern below picks next week's topics.</p>
@@ -391,12 +389,12 @@ function paint(){
 }
 
 /* ---------- what's hot: hot.json, refreshed weekly ---------- */
-async function hot(){const h=$("hot"),fail=()=>{h.textContent="";h.append(el("p",{className:"mute"},"New posts couldn’t load. Try again later, or use the creator links below."))};
+async function hot(){const h=$("hot"),fail=()=>{h.textContent="";h.append(el("p",{className:"mute"},"New takeaways couldn’t load. Try again later."))};
   try{const q=await fetch("hot.json",{cache:"no-cache"});if(!q.ok)throw 0;const d=await q.json(),mon=(v,o)=>new Date(v+"T12:00").toLocaleDateString("en-US",o);
     const L=d.items.filter(x=>/^https:\/\//.test(x.url)&&x.title);if(!L.length)throw 0;h.textContent="";
     $("hotd").textContent="Updated "+mon(d.updated,{month:"long",day:"numeric"})+".";
     if(d.pulse&&d.pulse.text)h.append(el("div",{className:"gate"},el("strong",{},"What people are saying"),el("div",{},d.pulse.text),d.pulse.source?el("div",{className:"mute"},d.pulse.source):null));
-    L.forEach(x=>h.append(el("div",{className:"res"},el("div",{},el("strong",{},x.title),el("span",{className:"use"},(x.by?x.by+". ":"")+(x.note||""))),el("span",{className:"mute"},(x.kind||"")+(x.date?", "+mon(x.date+"-01",{month:"short",year:"numeric"}):"")),el("a",{className:"go",href:x.url,target:"_blank",rel:"noopener","aria-label":"Open "+x.title},"Open"))));
+    L.forEach(x=>h.append(el("div",{className:"hot"},el("h3",{},x.title),el("div",{className:"mute"},[x.kind,x.by,x.date&&mon(x.date+"-01",{month:"short",year:"numeric"})].filter(Boolean).join(", ")),el("ul",{},...(x.takeaways||[]).map(t=>el("li",{},t))),el("a",{className:"lk",href:x.url,target:"_blank",rel:"noopener","aria-label":"Source: "+x.title},"Source"))));
   }catch{fail()}}
 
 /* ---------- events ---------- */

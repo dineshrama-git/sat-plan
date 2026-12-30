@@ -1,49 +1,70 @@
 {
   "updated": "2026-12-30",
   "pulse": {
-    "text": "After the December 5 test, many students said the second Reading and Writing module was the toughest part: long science passages and not enough time. Math got mixed reviews.",
+    "text": "After the December 5 test, many students said the second Reading and Writing module was the toughest part: it felt long and time ran short. Math got mixed reviews.",
     "source": "PrepGenix, from about 1,700 student comments"
   },
   "items": [
     {
       "kind": "Test reaction",
-      "title": "Was the December 2026 SAT Harder than Usual?",
-      "by": "YouTube",
-      "url": "https://www.youtube.com/watch?v=y-I1SpV4J8Q",
-      "date": "2026-12",
-      "note": "Uses a survey of students who had just taken the test."
-    },
-    {
-      "kind": "Test reaction",
-      "title": "December SAT recap from a tutor who took it",
+      "title": "A tutor took the December SAT",
       "by": "Strategic Test Prep",
       "url": "https://www.strategictestprep.com/post/december-sat-2026-recap-tutor-reaction-test-difficulty-what-students-should-study-next",
       "date": "2026-12",
-      "note": "Try this: on “complete the text” questions, drop any answer that needs an extra assumption."
+      "takeaways": [
+        "“Complete the text” questions were a big challenge. If an answer only works when you assume something extra, cross it out.",
+        "Math had more statistics than expected. Desmos can’t do the thinking there, so know what the numbers mean.",
+        "For notes questions, start with the goal in the question. Often you won’t need the notes at all."
+      ]
     },
     {
-      "kind": "Tips",
-      "title": "SAT Punctuation Rules: The 8 Rules the Digital SAT Tests Most",
-      "by": "YouTube",
-      "url": "https://www.youtube.com/watch?v=cUW9vCzEYvY",
-      "date": "2026-12",
-      "note": "Commas, semicolons, colons, dashes and apostrophes, with 24 practice questions."
+      "kind": "Grammar",
+      "title": "Ten grammar traps",
+      "by": "Strategic Test Prep",
+      "url": "https://www.strategictestprep.com/post/10-sat-grammar-traps-that-cost-students-easy-points",
+      "date": "2026-07",
+      "takeaways": [
+        "Name what’s being tested first: punctuation, verbs, transitions or apostrophes. Then look at the choices.",
+        "A comma alone can’t join two full sentences. A period or semicolon can.",
+        "A pause is not a reason for a comma. Look for a rule that calls for one.",
+        "If a side comment opens with a dash, it closes with a dash. The same goes for commas."
+      ]
     },
     {
-      "kind": "Student story",
-      "title": "What Actually Got Me a 780 Reading on SAT",
-      "by": "YouTube",
-      "url": "https://www.youtube.com/watch?v=sLgIGLPdG9E",
-      "date": "2026-04",
-      "note": "A freshman who took the March test shares what helped with reading."
-    },
-    {
-      "kind": "Fun",
-      "title": "SAT Grammar Battle with Penguin Prep",
-      "by": "Strategic Test Prep and Penguin Prep",
-      "url": "https://www.youtube.com/watch?v=zcogXYtmVEI",
+      "kind": "Grammar",
+      "title": "Grammar battle: two tutors, hard questions",
+      "by": "Strategic Test Prep and Penguin Test Prep",
+      "url": "https://www.strategictestprep.com/post/sat-grammar-battle-solving-the-hardest-digital-sat-questions",
       "date": "2026-05",
-      "note": "Two tutors take on tricky grammar questions. Pause and answer before they do."
+      "takeaways": [
+        "The right answer can sound odd. Trust the rule over your ear.",
+        "Lost in a long sentence? Cross out the extra phrases until only the subject and verb are left.",
+        "Even the tutors slipped when they rushed, so go back to the ones you flagged."
+      ]
+    },
+    {
+      "kind": "Reading",
+      "title": "Reading and vocabulary habits",
+      "by": "Strategic Test Prep",
+      "url": "https://www.strategictestprep.com/post/complete-sat-english-strategies-guide-to-boost-your-score-in-2026",
+      "date": "2026-03",
+      "takeaways": [
+        "Look at the question before the passage, so you know what you’re hunting for.",
+        "For vocabulary, put your own word in the blank first. Then find its closest match.",
+        "Try doing the quick grammar and transition questions first, and save the hardest passages for the end."
+      ]
+    },
+    {
+      "kind": "Math",
+      "title": "When to use Desmos, and when to skip it",
+      "by": "Sharp",
+      "url": "https://getsharp.app/blog/how-to-use-desmos-on-the-sat",
+      "date": "2026-02",
+      "takeaways": [
+        "Two equations? Graph both and read the point where they cross.",
+        "For “what value of k” questions, drag a slider until it fits, then type the number in to check.",
+        "Skip it for quick arithmetic and for questions about what an answer means."
+      ]
     }
   ]
 }
