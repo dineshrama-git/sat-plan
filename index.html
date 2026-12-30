@@ -49,7 +49,7 @@ nav a[aria-current]{border-color:var(--hot)}
 main{padding-block:26px 64px}
 </style>
 <header><div class="in">
-  <div class="top"><h1>SAT plan</h1><div class="acct"><button class="btn" id="signin" type="button" hidden>Save on all devices</button><span id="save" role="status">Loading</span><button id="signout" type="button" hidden>Disconnect</button><form id="codef" hidden><input id="code" aria-label="Private code" placeholder="Private code" autocomplete="off"><button class="btn">Connect</button></form></div></div>
+  <div class="top"><h1>SAT plan</h1><div class="acct"><a href="activities.html" style="display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:1.5px solid currentColor;border-radius:8px;color:inherit;text-decoration:none;font-weight:500">All activities</a><button class="btn" id="signin" type="button" hidden>Save on all devices</button><span id="save" role="status">Loading</span><button id="signout" type="button" hidden>Disconnect</button><form id="codef" hidden><input id="code" aria-label="Private code" placeholder="Private code" autocomplete="off"><button class="btn">Connect</button></form></div></div>
   </div><svg id="rally" role="img" aria-label="A mountain ridge with 44 signal fires, one for each week. Finished weeks are lit. The tallest peaks are the August 28 SAT and the November 6 retake."></svg><div class="low"><div class="in">
   <div class="nums">
     <div><b id="nDays"></b><span id="nDaysL"></span></div>
@@ -59,7 +59,7 @@ main{padding-block:26px 64px}
   </div>
 </div></div></header>
 <nav aria-label="Pages"><div class="in">
-  <a href="#week">Mission</a><a href="#plan">The map</a><a href="#scores">Scores</a><a href="#tactics">Skills</a><a href="#resources">Supplies</a><a href="#hot">What’s hot?</a><a href="#mistakes">Field notes</a><a href="#dates">Checkpoints</a>
+  <a href="#week">Mission</a><a href="#plan">The map</a><a href="#scores">Scores</a><a href="#tactics">Skills</a><a href="#resources">Supplies</a><a href="#hot">What’s hot?</a><a href="#mistakes">Field notes</a><a href="#dates">Checkpoints</a><a href="activities.html">Activities</a>
 </div></nav>
 <main class="in">
 <style>
@@ -386,6 +386,10 @@ function paint(){
   $("nDone").textContent=d;$("nDoneL").textContent="sessions done of "+t;$("nHours").textContent=W.filter(w=>{const[a,b]=count(w);return b&&a>=b}).length;
   const[wd,wt]=count(W[cur()]);$("nWeek").textContent=wd+" of "+wt;
   rally();paintWeek();paintPlan();paintScores();paintTac();paintRes();paintMis();paintDates();
+  // Share a small summary with the activities dashboard (activities.html), only when it changes.
+  if(mode==="db"){const sc=scores(),last=sc[sc.length-1],lit=W.filter(w=>{const[a,b]=count(w);return b&&a>=b}).length,
+    sum={done:d,total:t,weeks:lit,score:last?+last.rw+ +last.m:null,when:last?last.d:null},old=S.notes["act-sat-sum"]||{};
+    if(["done","total","weeks","score","when"].some(k=>old[k]!==sum[k]))put("notes","act-sat-sum",sum)}
 }
 
 /* ---------- what's hot: hot.json, refreshed weekly ---------- */
