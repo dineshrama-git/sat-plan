@@ -74,7 +74,7 @@ input,select,textarea{font-size:16px;width:100%;min-height:44px;padding:8px 10px
 .hex svg{width:46px;height:46px}
 .hex.done i{background:var(--mint)}
 .pri{font:600 11px/1 Figtree,sans-serif;letter-spacing:.12em;text-transform:uppercase;padding:4px 9px;border-radius:99px;display:inline-block;background:var(--panel2);color:var(--muted)}
-.pri.core{background:var(--gold);color:#2a1433}.pri.gate{background:var(--pink);color:#fff}.pri.support{background:#3a2248;color:var(--ink)}
+.pri.core{background:var(--gold);color:#2a1433}.pri.top{background:var(--pink);color:#fff}.pri.support{background:#3a2248;color:var(--ink)}
 b.pri{margin-right:2px}
 .pill{font-size:11px;font-weight:600;padding:1px 8px;border-radius:99px;background:var(--panel2);color:var(--ink)}
 
@@ -96,6 +96,11 @@ dialog::backdrop{background:#000a}
 .lk{color:var(--gold);font-weight:600}
 .prog{font-size:14px;color:var(--muted)}
 .chk{border:1.5px solid var(--ember);border-radius:10px;padding:10px 12px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.vgoal{display:flex;flex-direction:column;gap:8px;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--panel2)}
+.vtop{display:flex;gap:14px;align-items:center}.vring{position:relative;width:104px;flex:none}.vring svg{display:block;width:104px;height:104px}
+.vring b{position:absolute;inset:0;display:grid;place-items:center;font:700 22px "Barlow Condensed",sans-serif;color:var(--gold)}
+.vbig b{font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--gold)}.vbig span{color:var(--muted)}
+.vgoal>svg{width:100%;height:auto;display:block}.vkey{display:flex;gap:16px;flex-wrap:wrap;font-size:13px}
 .foot{color:var(--muted);font-size:14px;margin:30px 0 40px}
 </style>
 </head>
@@ -116,7 +121,7 @@ dialog::backdrop{background:#000a}
   <p class="mute">Orange edge: the organizer set this date. Plain edge: our own target. Swipe sideways, tick a date when it is done.</p>
   <div class="track" id="track"></div>
   <h2 style="margin-top:34px">Priorities</h2>
-  <p class="mute"><b class="pri core">Core</b> builds the Dyson story, so protect it first. <b class="pri gate">Gate</b> has to be done but does not set her apart. <b class="pri support">Support</b> helps when time allows. <b class="pri maintain">Maintain</b> keep going, do not expand. If two clash, the higher one wins.</p>
+  <p class="mute"><b class="pri top">Top</b> is the SAT, so it comes first. <b class="pri core">Core</b> builds the Dyson story, so protect it next. <b class="pri support">Support</b> helps when time allows. <b class="pri maintain">Maintain</b> keep going, do not expand. If two clash, the higher one wins.</p>
   <div id="map"></div>
   <p class="foot">Dates come from each program's own pages. Where one is not posted yet, the zone says so. Confirm them before relying on them.</p>
 </div>
@@ -131,7 +136,7 @@ const GROUPS=[
  ["summer","Summer 2027","Jun 14 to Jul 30 holds one full-time program, so RMP and the Stanford role are a choice.","#ffb347"],
  ["year","All year","Steady commitments that carry through the school year and summer.","#7ee0c3"]
 ];
-const PRI=["Core","Gate","Support","Maintain"];
+const PRI=["Top","Core","Support","Maintain"];
 const STATUS=["To do","In progress","Waiting","Done"];
 // kind: "set" = date set by the organizer, "target" = our own target
 const DATES=[
@@ -144,7 +149,7 @@ const DATES=[
  ["fed","2027-02-15","set","Fed Challenge: advisor registers the team","Registration closes on this date for 2026-27."]
 ];
 const CARDS=[
- {id:"sat",p:"Gate",g:"school",t:"SAT prep",s:"In progress",sat:true,link:["Open the SAT plan","index.html"],
+ {id:"sat",p:"Top",g:"school",t:"SAT prep",s:"In progress",sat:true,link:["Open the SAT plan","index.html"],
   facts:["First sitting planned for Aug 28, 2027, with a retake on Nov 6. These are anticipated dates, so confirm them in spring.","Focus: verbal tactics and free-response math."],steps:[]},
  {id:"bad",p:"Core",g:"school",t:"Badminton fundraising",s:"In progress",money:true,
   facts:["Addy is lead fundraiser, raising third-party money for the LAHS team.","Cold emails to companies, and a poster for downtown Los Altos businesses."],
@@ -164,7 +169,7 @@ const CARDS=[
  {id:"tkd",p:"Support",g:"year",t:"Taekwondo and volunteering",s:"In progress",vol:true,
   facts:["Her log shows she helps teach classes and belt tests at Taekwon Kids, worked a four-day summer clinic, and covered a Friendship Circle session.","Confirm whether she teaches on her own or assists an instructor. If she leads, this moves up to Core."],
   steps:["Write down her role in one sentence","Add hours after each session"]},
- {id:"ref",p:"Maintain",g:"year",t:"Soccer referee",s:"In progress",hours:"ref",
+ {id:"ref",p:"Maintain",g:"year",t:"Soccer referee",s:"In progress",ref:true,
   facts:["Recertification course must be done by Dec 31, 2026."],
   steps:["Finish the recertification course","Log each game worked"]}
 ];
@@ -175,6 +180,7 @@ const N={}; // saved items, keyed "act-..." inside the "notes" group
 let db=null,openId=null;
 const el=(t,p,...k)=>{const e=document.createElement(t);for(const a in p||{}){if(a==="on")for(const v in p.on)e.addEventListener(v,p.on[v]);else if(a in e&&a!=="list")e[a]=p[a];else e.setAttribute(a,p[a])}e.append(...k.filter(x=>x!=null));return e};
 const sv=(t,p)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const a in p)e.setAttribute(a,p[a]);return e};
+const svt=(p,t)=>{const e=sv("text",p);e.textContent=t;return e};
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function put(id,val){
   if(!db)return;
@@ -266,7 +272,7 @@ function fillZone(){
   if(c.sat)body.append(satModule());
   if(c.money)body.append(fundraiser());
   if(c.vol)body.append(volModule());
-  if(c.hours)body.append(hourLog(c.hours));
+  if(c.ref)body.append(refModule());
   const steps=stepsOf(c);
   if(steps.length){
     const doneN=steps.filter(([id])=>get("act-step-"+id)).length,box=el("div",{});
@@ -345,10 +351,66 @@ function hCsv(){
   const u=URL.createObjectURL(new Blob([t],{type:"text/csv"})),a=el("a",{href:u,download:"Volunteer_Hours_Log.csv"});
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);
 }
+
+/* ---------- volunteer goal: 100 hours before she applies ---------- */
+const VOL_GOAL=100,VOL_END=new Date(2028,10,1); // Nov 1, 2028: the usual Early Decision deadline, assumed
+function hLoose(s){const m=String(s).trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4})$/);if(!m)return null;let y=+m[3];if(y<100)y+=2000;return new Date(y,+m[1]-1,+m[2])}
+function volGoal(R){
+  return goalBox(R.map(x=>({d:hLoose(x.a),h:x.lg||0})).filter(x=>x.d),{goal:VOL_GOAL,end:VOL_END,endText:"Nov 1, 2028",unit:"hours"});
+}
+// Counter plus cumulative chart. o.goal and o.end are optional: without them there is no goal line, ring or pace line.
+function goalBox(pts,o){
+  pts=pts.slice().sort((a,b)=>a.d-b.d);
+  const tot=pts.reduce((a,x)=>a+x.h,0),goal=o.goal||0,left=Math.max(0,goal-tot),t=today(),
+    start=pts.length?pts[0].d:t,last=pts.length?pts[pts.length-1].d:t,
+    end=o.end||new Date(Math.max(+t,+last)+60*864e5),span=Math.max(864e5*30,end-start),
+    box=el("div",{className:"vgoal"}),top=el("div",{className:"vtop"}),r1=n=>Math.round(n*10)/10;
+  let lines=[];
+  if(goal){
+    const exp=o.end?Math.max(0,Math.min(1,(t-start)/span))*goal:0,months=o.end?Math.max(1,(o.end-t)/2629800000):1,gap=tot-exp;
+    lines.push(left<=0?"Goal complete.":r1(left)+" hours to go."+(o.end?" About "+r1(left/months)+" hours a month gets her there by "+o.endText+".":""));
+    if(o.end&&left>0)lines.push(gap>=0?"Ahead of an even pace by "+r1(gap)+" h.":"Behind an even pace by "+r1(-gap)+" h.");
+  }
+  if(goal){const rg=el("div",{className:"vring","aria-hidden":"true"});rg.append(ring(tot/goal,104,12,left<=0?"#7ee0c3":"#ffd08a"),el("b",{},Math.min(100,Math.round(tot/goal*100))+"%"));top.append(rg)}
+  top.append(el("div",{},el("div",{className:"vbig"},el("b",{},String(r1(tot))),el("span",{},goal?" of "+goal+" hours":" hours")),...lines.map((x,i)=>el("div",{className:i?"mute":""},x)),...(o.extra||[])));
+  box.append(top);
+  const W=600,H=240,L=38,Rr=14,T=14,B=28,pw=W-L-Rr,ph=H-T-B,step=goal?25:Math.max(5,Math.ceil(tot/4/5)*5),ymax=Math.max(goal||0,Math.ceil(Math.max(tot,1)/step)*step),
+    X=d=>L+Math.max(0,Math.min(1,(d-start)/span))*pw,Y=v=>T+ph-(v/ymax)*ph,
+    c=sv("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Cumulative hours, "+r1(tot)+(goal?" of "+goal:"")+" so far."});
+  for(let v=0;v<=ymax;v+=step){c.append(sv("line",{x1:L,x2:W-Rr,y1:Y(v),y2:Y(v),stroke:"#3a2248","stroke-width":1}),svt({x:L-6,y:Y(v)+4,"text-anchor":"end",fill:"#c6adc9","font-size":11},String(v)))}
+  for(let y=start.getFullYear()+1;y<=end.getFullYear();y++){const d=new Date(y,0,1);if(X(d)-L<50||W-Rr-X(d)<40)continue;c.append(sv("line",{x1:X(d),x2:X(d),y1:T,y2:T+ph,stroke:"#3a2248","stroke-width":1}),svt({x:X(d),y:H-8,"text-anchor":"middle",fill:"#c6adc9","font-size":11},String(y)))}
+  c.append(svt({x:L,y:H-8,fill:"#c6adc9","font-size":11},start.toLocaleDateString(undefined,{month:"short",year:"numeric"})),svt({x:W-Rr,y:H-8,"text-anchor":"end",fill:"#c6adc9","font-size":11},end.toLocaleDateString(undefined,{month:"short",year:"numeric"})));
+  if(goal&&o.end)c.append(sv("line",{x1:L,y1:Y(0),x2:W-Rr,y2:Y(goal),stroke:"#c6adc9","stroke-width":1.5,"stroke-dasharray":"5 5"}));
+  if(goal)c.append(sv("line",{x1:L,x2:W-Rr,y1:Y(goal),y2:Y(goal),stroke:"#7ee0c3","stroke-width":1.5}),svt({x:L+4,y:Y(goal)-5,fill:"#7ee0c3","font-size":12,"font-weight":700},goal+" hour goal"));
+  let run=0,p="M"+X(start)+" "+Y(0);pts.forEach(q=>{p+=" L"+X(q.d)+" "+Y(run);run+=q.h;p+=" L"+X(q.d)+" "+Y(run)});
+  const endx=X(t<start?start:t);p+=" L"+endx+" "+Y(run);
+  c.append(sv("path",{d:p+" L"+endx+" "+Y(0)+" Z",fill:"#ffd08a","fill-opacity":.14}),sv("path",{d:p,fill:"none",stroke:"#ffd08a","stroke-width":3,"stroke-linejoin":"round"}),sv("circle",{cx:endx,cy:Y(run),r:5,fill:"#ff4f8b"}));
+  box.append(c,el("div",{className:"vkey mute"},el("span",{},"Gold line: hours so far"),goal&&o.end?el("span",{},"Dashed: an even pace to "+goal):null));
+  return box;
+}
+
+/* ---------- soccer referee: hours, games and pay ---------- */
+function refModule(){
+  const list=hoursOf("ref"),tot=list.reduce((a,x)=>a+(+x.h||0),0),pay=list.reduce((a,x)=>a+(+x.p||0),0),goal=+get("act-goal-ref",{v:0}).v||0,
+    pts=list.map(x=>({d:parse(x.d||iso(today())),h:+x.h||0})),w=el("div",{style:"display:flex;flex-direction:column;gap:10px"});
+  const extra=[el("div",{className:"mute"},list.length+(list.length===1?" game":" games")+" worked"+(pay?", $"+(Math.round(pay*100)/100)+" earned":"")+".")];
+  w.append(goalBox(pts,{goal,extra}));
+  const g=el("input",{type:"number",min:1,max:1000,step:1,inputMode:"numeric",value:goal||"",placeholder:"No goal yet"});
+  w.append(el("form",{className:"mini",on:{submit(e){e.preventDefault();put("act-goal-ref",+g.value>0?{v:+g.value}:null)}}},el("label",{},"Hours goal (optional)",g),el("button",{className:"btn"},"Set goal")));
+  const d=el("input",{type:"date",required:true,value:iso(today())}),h=el("input",{type:"number",required:true,min:0.25,max:24,step:0.25,inputMode:"decimal"}),
+    m=el("input",{type:"number",min:0,max:1000,step:0.01,inputMode:"decimal",placeholder:"Optional"}),n=el("input",{maxLength:80,placeholder:"Game or event"});
+  w.append(el("b",{},"Log a game"),el("form",{className:"mini",on:{submit(ev){ev.preventDefault();const v=+h.value;if(!(v>0))return;
+    put("act-hr-ref-"+uid(),Object.assign({d:d.value,h:v,t:n.value.trim()},+m.value>0?{p:+m.value}:{}))}}},
+    el("label",{},"Date",d),el("label",{},"Hours",h),el("label",{},"Pay ($)",m),el("label",{style:"flex-basis:100%"},"Note",n),el("button",{className:"btn"},"Add")));
+  if(list.length)w.append(el("ul",{className:"log"},...list.slice(0,8).map(x=>el("li",{},el("span",{},fmt(x.d||iso(today()))+": "+x.h+" h"+(x.p?", $"+x.p:"")+(x.t?", "+x.t:"")),
+    el("button",{type:"button","aria-label":"Remove entry",on:{click(){put(x.id,null)}}},"Remove")))));
+  return w;
+}
 function volModule(){
   const w=el("div",{style:"display:flex;flex-direction:column;gap:10px"}),R=hRows(),
     tot=Math.round(R.reduce((a,x)=>a+(x.lg||0),0)*100)/100,bad=R.filter(x=>x.flags.length);
-  w.append(el("div",{},el("b",{},String(tot)),tot===1?" hour":" hours",", "+R.length+(R.length===1?" entry":" entries")+", as logged."));
+  w.append(volGoal(R));
+  w.append(el("div",{className:"mute"},R.length+(R.length===1?" entry":" entries")+", hours as logged."));
   if(!db)w.append(el("p",{className:"mute",style:"margin:0"},"Showing a read-only copy of her sheet. Saving is not available in this browser."));
   if(HV.err)w.append(el("p",{style:"color:var(--ember);margin:0"},HV.err));
   if(bad.length)w.append(el("div",{className:"chk"},el("b",{},bad.length+(bad.length===1?" entry":" entries")+" to fix"),
