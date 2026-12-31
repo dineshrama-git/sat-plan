@@ -361,48 +361,53 @@ function volGoal(R){
 // Counter plus cumulative chart. o.goal and o.end are optional: without them there is no goal line, ring or pace line.
 function goalBox(pts,o){
   pts=pts.slice().sort((a,b)=>a.d-b.d);
-  const tot=pts.reduce((a,x)=>a+x.h,0),goal=o.goal||0,left=Math.max(0,goal-tot),t=today(),
+  const pre=o.money?"$":"",unit=o.money?"earned":"hours",tot=pts.reduce((a,x)=>a+x.h,0),goal=o.goal||0,left=Math.max(0,goal-tot),t=today(),
     start=pts.length?pts[0].d:t,last=pts.length?pts[pts.length-1].d:t,
     end=o.end||new Date(Math.max(+t,+last)+60*864e5),span=Math.max(864e5*30,end-start),
     box=el("div",{className:"vgoal"}),top=el("div",{className:"vtop"}),r1=n=>Math.round(n*10)/10;
   let lines=[];
   if(goal){
     const exp=o.end?Math.max(0,Math.min(1,(t-start)/span))*goal:0,months=o.end?Math.max(1,(o.end-t)/2629800000):1,gap=tot-exp;
-    lines.push(left<=0?"Goal complete.":r1(left)+" hours to go."+(o.end?" About "+r1(left/months)+" hours a month gets her there by "+o.endText+".":""));
+    lines.push(left<=0?"Goal complete.":r1(left)+" "+unit+" to go."+(o.end?" About "+r1(left/months)+" hours a month gets her there by "+o.endText+".":""));
     if(o.end&&left>0)lines.push(gap>=0?"Ahead of an even pace by "+r1(gap)+" h.":"Behind an even pace by "+r1(-gap)+" h.");
   }
   if(goal){const rg=el("div",{className:"vring","aria-hidden":"true"});rg.append(ring(tot/goal,104,12,left<=0?"#7ee0c3":"#ffd08a"),el("b",{},Math.min(100,Math.round(tot/goal*100))+"%"));top.append(rg)}
-  top.append(el("div",{},el("div",{className:"vbig"},el("b",{},String(r1(tot))),el("span",{},goal?" of "+goal+" hours":" hours")),...lines.map((x,i)=>el("div",{className:i?"mute":""},x)),...(o.extra||[])));
+  top.append(el("div",{},el("div",{className:"vbig"},el("b",{},pre+r1(tot)),el("span",{},goal?" of "+goal+" hours":o.money?" earned":" hours")),...lines.map((x,i)=>el("div",{className:i?"mute":""},x)),...(o.extra||[])));
   box.append(top);
   const W=600,H=240,L=38,Rr=14,T=14,B=28,pw=W-L-Rr,ph=H-T-B,step=goal?25:Math.max(5,Math.ceil(tot/4/5)*5),ymax=Math.max(goal||0,Math.ceil(Math.max(tot,1)/step)*step),
     X=d=>L+Math.max(0,Math.min(1,(d-start)/span))*pw,Y=v=>T+ph-(v/ymax)*ph,
-    c=sv("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Cumulative hours, "+r1(tot)+(goal?" of "+goal:"")+" so far."});
-  for(let v=0;v<=ymax;v+=step){c.append(sv("line",{x1:L,x2:W-Rr,y1:Y(v),y2:Y(v),stroke:"#3a2248","stroke-width":1}),svt({x:L-6,y:Y(v)+4,"text-anchor":"end",fill:"#c6adc9","font-size":11},String(v)))}
-  for(let y=start.getFullYear()+1;y<=end.getFullYear();y++){const d=new Date(y,0,1);if(X(d)-L<50||W-Rr-X(d)<40)continue;c.append(sv("line",{x1:X(d),x2:X(d),y1:T,y2:T+ph,stroke:"#3a2248","stroke-width":1}),svt({x:X(d),y:H-8,"text-anchor":"middle",fill:"#c6adc9","font-size":11},String(y)))}
+    c=sv("svg",{viewBox:"0 0 "+W+" "+H,role:"img","aria-label":"Cumulative "+(o.money?"earnings in dollars":"hours")+", "+r1(tot)+(goal?" of "+goal:"")+" so far."});
+  for(let v=0;v<=ymax;v+=step){c.append(sv("line",{x1:L,x2:W-Rr,y1:Y(v),y2:Y(v),stroke:"#3a2248","stroke-width":1}),svt({x:L-6,y:Y(v)+4,"text-anchor":"end",fill:"#c6adc9","font-size":11},pre+v))}
+  for(let y=start.getFullYear()+1;y<=end.getFullYear();y++){const d=new Date(y,0,1);if(X(d)-L<50||W-Rr-X(d)<70)continue;c.append(sv("line",{x1:X(d),x2:X(d),y1:T,y2:T+ph,stroke:"#3a2248","stroke-width":1}),svt({x:X(d),y:H-8,"text-anchor":"middle",fill:"#c6adc9","font-size":11},String(y)))}
   c.append(svt({x:L,y:H-8,fill:"#c6adc9","font-size":11},start.toLocaleDateString(undefined,{month:"short",year:"numeric"})),svt({x:W-Rr,y:H-8,"text-anchor":"end",fill:"#c6adc9","font-size":11},end.toLocaleDateString(undefined,{month:"short",year:"numeric"})));
   if(goal&&o.end)c.append(sv("line",{x1:L,y1:Y(0),x2:W-Rr,y2:Y(goal),stroke:"#c6adc9","stroke-width":1.5,"stroke-dasharray":"5 5"}));
   if(goal)c.append(sv("line",{x1:L,x2:W-Rr,y1:Y(goal),y2:Y(goal),stroke:"#7ee0c3","stroke-width":1.5}),svt({x:L+4,y:Y(goal)-5,fill:"#7ee0c3","font-size":12,"font-weight":700},goal+" hour goal"));
   let run=0,p="M"+X(start)+" "+Y(0);pts.forEach(q=>{p+=" L"+X(q.d)+" "+Y(run);run+=q.h;p+=" L"+X(q.d)+" "+Y(run)});
   const endx=X(t<start?start:t);p+=" L"+endx+" "+Y(run);
   c.append(sv("path",{d:p+" L"+endx+" "+Y(0)+" Z",fill:"#ffd08a","fill-opacity":.14}),sv("path",{d:p,fill:"none",stroke:"#ffd08a","stroke-width":3,"stroke-linejoin":"round"}),sv("circle",{cx:endx,cy:Y(run),r:5,fill:"#ff4f8b"}));
-  box.append(c,el("div",{className:"vkey mute"},el("span",{},"Gold line: hours so far"),goal&&o.end?el("span",{},"Dashed: an even pace to "+goal):null));
+  box.append(c,el("div",{className:"vkey mute"},el("span",{},"Gold line: "+(o.money?"dollars earned":"hours")+" so far"),goal&&o.end?el("span",{},"Dashed: an even pace to "+goal):null));
   return box;
 }
 
 /* ---------- soccer referee: hours, games and pay ---------- */
 function refModule(){
-  const list=hoursOf("ref"),tot=list.reduce((a,x)=>a+(+x.h||0),0),pay=list.reduce((a,x)=>a+(+x.p||0),0),goal=+get("act-goal-ref",{v:0}).v||0,
-    pts=list.map(x=>({d:parse(x.d||iso(today())),h:+x.h||0})),w=el("div",{style:"display:flex;flex-direction:column;gap:10px"});
-  const extra=[el("div",{className:"mute"},list.length+(list.length===1?" game":" games")+" worked"+(pay?", $"+(Math.round(pay*100)/100)+" earned":"")+".")];
-  w.append(goalBox(pts,{goal,extra}));
-  const g=el("input",{type:"number",min:1,max:1000,step:1,inputMode:"numeric",value:goal||"",placeholder:"No goal yet"});
-  w.append(el("form",{className:"mini",on:{submit(e){e.preventDefault();put("act-goal-ref",+g.value>0?{v:+g.value}:null)}}},el("label",{},"Hours goal (optional)",g),el("button",{className:"btn"},"Set goal")));
-  const d=el("input",{type:"date",required:true,value:iso(today())}),h=el("input",{type:"number",required:true,min:0.25,max:24,step:0.25,inputMode:"decimal"}),
+  const list=hoursOf("ref"),hrs=list.reduce((a,x)=>a+(+x.h||0),0),pay=list.reduce((a,x)=>a+(+x.p||0),0),goal=+get("act-goal-ref",{v:0}).v||0,
+    view=HV.refView||(hrs>0||!pay?"hours":"pay"),money=view==="pay",w=el("div",{style:"display:flex;flex-direction:column;gap:10px"}),
+    pts=list.map(x=>({d:parse(x.d||iso(today())),h:money?(+x.p||0):(+x.h||0)})),
+    extra=[el("div",{className:"mute"},list.length+(list.length===1?" paysheet or game":" paysheets or games")+(hrs?", "+Math.round(hrs*100)/100+" hours":"")+(pay?", $"+(Math.round(pay*100)/100)+" earned":"")+".")];
+  if(!hrs&&pay)extra.push(el("div",{className:"mute"},"ArbiterPay shows dates and pay, not hours. Add hours to a game below and the hours view fills in."));
+  w.append(el("div",{className:"mini"},el("button",{type:"button",className:money?"plain":"btn",on:{click(){HV.refView="hours";paint()}}},"Hours"),el("button",{type:"button",className:money?"btn":"plain",on:{click(){HV.refView="pay";paint()}}},"Earnings")));
+  w.append(goalBox(pts,{goal:money?0:goal,money,extra}));
+  if(!money){
+    const g=el("input",{type:"number",min:1,max:1000,step:1,inputMode:"numeric",value:goal||"",placeholder:"No goal yet"});
+    w.append(el("form",{className:"mini",on:{submit(e){e.preventDefault();put("act-goal-ref",+g.value>0?{v:+g.value}:null)}}},el("label",{},"Hours goal (optional)",g),el("button",{className:"btn"},"Set goal")));
+  }
+  const d=el("input",{type:"date",required:true,value:iso(today())}),h=el("input",{type:"number",min:0.25,max:24,step:0.25,inputMode:"decimal",placeholder:"Optional"}),
     m=el("input",{type:"number",min:0,max:1000,step:0.01,inputMode:"decimal",placeholder:"Optional"}),n=el("input",{maxLength:80,placeholder:"Game or event"});
-  w.append(el("b",{},"Log a game"),el("form",{className:"mini",on:{submit(ev){ev.preventDefault();const v=+h.value;if(!(v>0))return;
-    put("act-hr-ref-"+uid(),Object.assign({d:d.value,h:v,t:n.value.trim()},+m.value>0?{p:+m.value}:{}))}}},
+  w.append(el("b",{},"Log a game or paysheet"),el("form",{className:"mini",on:{submit(ev){ev.preventDefault();const v=+h.value;if(!(v>0)&&!(+m.value>0))return;
+    put("act-hr-ref-"+uid(),Object.assign({d:d.value,t:n.value.trim()},v>0?{h:v}:{},+m.value>0?{p:+m.value}:{}))}}},
     el("label",{},"Date",d),el("label",{},"Hours",h),el("label",{},"Pay ($)",m),el("label",{style:"flex-basis:100%"},"Note",n),el("button",{className:"btn"},"Add")));
-  if(list.length)w.append(el("ul",{className:"log"},...list.slice(0,8).map(x=>el("li",{},el("span",{},fmt(x.d||iso(today()))+": "+x.h+" h"+(x.p?", $"+x.p:"")+(x.t?", "+x.t:"")),
+  if(list.length)w.append(el("ul",{className:"log"},...list.slice(0,8).map(x=>el("li",{},el("span",{},fmt(x.d||iso(today()))+": "+(x.h?x.h+" h":"hours not logged")+(x.p?", $"+x.p:"")+(x.t?", "+x.t:"")),
     el("button",{type:"button","aria-label":"Remove entry",on:{click(){put(x.id,null)}}},"Remove")))));
   return w;
 }
