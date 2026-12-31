@@ -23,6 +23,6 @@ Settings, Pages: deploy from the `main` branch, root folder.
 
 ## Hours log
 
-Her volunteer hours live in the dashboard (the "Taekwondo volunteering" zone) and sync like her other progress. The first time it loads, `hours.json`, a copy of her "Volunteer Hours Log" sheet, is added once. After that she adds, edits and removes entries on the dashboard, and "Download as CSV" gives her the rows to paste into her sheet.
+Her volunteer hours live in the dashboard (the "Taekwondo volunteering" zone) and are saved in the private synced sheet, not in this repository. She adds, edits and removes entries on the dashboard, and "Download as CSV" gives her the rows to paste into her own sheet.
 
 `hours-script.gs` is an optional script that could write to her Google Sheet directly. It is not used.
